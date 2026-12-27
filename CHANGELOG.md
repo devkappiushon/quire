@@ -18,6 +18,8 @@ cut.
   each with a live demo built on the published `@sakaniui/react` package.
 - Bklit UI joins the catalog: 21 animated charts (area, bar, candlestick, sankey, gantt, choropleth and more) and
   5 chart blocks from bklit.com (MIT), each with a live demo.
+- BoardUI joins the catalog: the 59 free components, blocks, the revenue chart and the chat starter from
+  boardui.com (MIT), each with a live demo. Its Pro items are not in the public repository and stay out.
 
 ### Changed
 

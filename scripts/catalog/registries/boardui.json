@@ -1,0 +1,4034 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "boardui",
+  "homepage": "https://www.boardui.com",
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "FAQs and settings that open in place.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/accordion"
+      },
+      "files": [
+        {
+          "path": "components/base/accordion/accordion.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "announcement",
+      "type": "registry:ui",
+      "title": "Announcement",
+      "description": "Dismissible banner for product news.",
+      "dependencies": ["@remixicon/react", "motion", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/announcement",
+        "type": "notification"
+      },
+      "files": [
+        {
+          "path": "components/base/announcement/announcement.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "User photo with initials fallback.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/avatar"
+      },
+      "files": [
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Path trail with collapsing levels.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/breadcrumb"
+      },
+      "files": [
+        {
+          "path": "components/base/breadcrumb/breadcrumb.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Primary, secondary, ghost, and danger actions, labeled or icon-only.",
+      "dependencies": ["@remixicon/react", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/button"
+      },
+      "files": [
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Fused row of selectable buttons.",
+      "dependencies": ["@remixicon/react", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/button-group"
+      },
+      "files": [
+        {
+          "path": "components/base/buttons/button-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Slide through cards with snap, arrows and dots.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/carousel"
+      },
+      "files": [
+        {
+          "path": "components/base/carousel/carousel.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/scroll-direction.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Animated tick, card variant, two sizes.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/checkbox"
+      },
+      "files": [
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "Compact removable filter tokens.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/chip"
+      },
+      "files": [
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "close-button",
+      "type": "registry:ui",
+      "title": "Close Button",
+      "description": "The little ×, done properly.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/close-button"
+      },
+      "files": [
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command Palette",
+      "description": "Every page and action behind ⌘K.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/command-palette"
+      },
+      "files": [
+        {
+          "path": "components/base/command-palette/command-palette.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/kbd/kbd.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "token-input",
+      "type": "registry:ui",
+      "title": "Token Input",
+      "description": "@ mentions and / commands as tokens.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/token-input"
+      },
+      "files": [
+        {
+          "path": "components/base/token-input/token-input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/token-input/token-input-editing.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/token-input/token-input-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/token-input/token-input-view.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/token-input/trigger-match.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/token-input/undo-stack.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "Right-click actions, with submenus.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/context-menu"
+      },
+      "files": [
+        {
+          "path": "components/base/context-menu/context-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "Pick by eye, by hex, or from presets.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/color-picker"
+      },
+      "files": [
+        {
+          "path": "components/base/color-picker/color-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/popover/popover.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Type to filter a list, then pick.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/combobox"
+      },
+      "files": [
+        {
+          "path": "components/base/combobox/combobox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "date-calendar",
+      "type": "registry:ui",
+      "title": "Date Calendar",
+      "description": "A month on the page for dates and ranges.",
+      "dependencies": ["@internationalized/date", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/date-calendar"
+      },
+      "files": [
+        {
+          "path": "components/base/date-picker/date-calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/date-picker/shared.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Popover calendar for single dates.",
+      "dependencies": [
+        "@internationalized/date",
+        "@remixicon/react",
+        "motion",
+        "react-aria-components",
+        "tailwind-merge"
+      ],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/date-picker"
+      },
+      "files": [
+        {
+          "path": "components/base/date-picker/date-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/shared.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "divider",
+      "type": "registry:ui",
+      "title": "Divider",
+      "description": "Single, double, and filled content separators.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/divider"
+      },
+      "files": [
+        {
+          "path": "components/base/divider/divider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Side panels and bottom sheets from any edge.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/drawer"
+      },
+      "files": [
+        {
+          "path": "components/base/drawer/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/modal/modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "dropdown",
+      "type": "registry:ui",
+      "title": "Dropdown",
+      "description": "Composable menus - teams, models, actions.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/dropdown",
+        "type": "menu"
+      },
+      "files": [
+        {
+          "path": "components/base/dropdown/dropdown.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "Drag, validate, and track upload progress.",
+      "dependencies": ["@remixicon/react", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/file-upload"
+      },
+      "files": [
+        {
+          "path": "components/base/file-upload/file-upload.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Text field with addons and validation.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/input"
+      },
+      "files": [
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "One-time-code boxes with paste and autofill.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/input-otp"
+      },
+      "files": [
+        {
+          "path": "components/base/input-otp/input-otp.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "link-button",
+      "type": "registry:ui",
+      "title": "Link Button",
+      "description": "Inline text action styled like a link.",
+      "dependencies": ["@remixicon/react", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/link-button"
+      },
+      "files": [
+        {
+          "path": "components/base/buttons/link-button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "Usage against a limit, toned as it fills.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/meter",
+        "type": "progress"
+      },
+      "files": [
+        {
+          "path": "components/base/meter/meter.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/progress/progress.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "modal",
+      "type": "registry:ui",
+      "title": "Modal",
+      "description": "Dialogs and alert dialogs over a dimmed page.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/modal"
+      },
+      "files": [
+        {
+          "path": "components/base/modal/modal.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "notification",
+      "type": "registry:ui",
+      "title": "Notification",
+      "description": "Status messages with icons, avatars, and actions.",
+      "dependencies": ["@remixicon/react", "motion", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/notification"
+      },
+      "files": [
+        {
+          "path": "components/base/notification/notification.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number Field",
+      "description": "Numbers with steppers, units, and limits.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/number-field"
+      },
+      "files": [
+        {
+          "path": "components/base/number-field/number-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page numbers with truncation.",
+      "dependencies": ["@remixicon/react", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/pagination"
+      },
+      "files": [
+        {
+          "path": "components/base/pagination/pagination.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Rich content anchored to a trigger, arrow optional.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/popover"
+      },
+      "files": [
+        {
+          "path": "components/base/popover/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Bars and rings, determinate or sweeping.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/progress"
+      },
+      "files": [
+        {
+          "path": "components/base/progress/progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "radio",
+      "type": "registry:ui",
+      "title": "Radio",
+      "description": "Gradient dot, card variant, two sizes.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/radio"
+      },
+      "files": [
+        {
+          "path": "components/base/radio/radio.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "Sliding pill option switcher.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/segmented-control"
+      },
+      "files": [
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "search-field",
+      "type": "registry:ui",
+      "title": "Search Field",
+      "description": "Type to filter, Escape to clear.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/search-field",
+        "type": "input"
+      },
+      "files": [
+        {
+          "path": "components/base/search-field/search-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Single-choice listbox with search.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/select"
+      },
+      "files": [
+        {
+          "path": "components/base/select/select.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Placeholders that blur into real content.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/skeleton"
+      },
+      "files": [
+        {
+          "path": "components/base/skeleton/skeleton.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Single-value and min/max range selection.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/slider"
+      },
+      "files": [
+        {
+          "path": "components/base/slider/slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "social-button",
+      "type": "registry:ui",
+      "title": "Social Button",
+      "description": "Sign-in buttons for 24 providers, logos included.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/social-button"
+      },
+      "files": [
+        {
+          "path": "components/base/social-button/social-button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/social-button/social-color-logos.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-providers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Layered orbiting light for work in progress.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/spinner"
+      },
+      "files": [
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "On/off toggle with spring motion.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/switch"
+      },
+      "files": [
+        {
+          "path": "components/base/switch/switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Sortable columns, sticky header.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/table"
+      },
+      "files": [
+        {
+          "path": "components/base/table/table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Underline and pill tab lists.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/tabs"
+      },
+      "files": [
+        {
+          "path": "components/base/tabs/tabs.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "tag-group",
+      "type": "registry:ui",
+      "title": "Tag Group",
+      "description": "Tags to filter by, pick from, or remove.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/tag-group"
+      },
+      "files": [
+        {
+          "path": "components/base/tag-group/tag-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Multiline field with auto-grow and character count.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/textarea"
+      },
+      "files": [
+        {
+          "path": "components/base/textarea/textarea.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "time-field",
+      "type": "registry:ui",
+      "title": "Time Field",
+      "description": "Times typed segment by segment.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/time-field"
+      },
+      "files": [
+        {
+          "path": "components/base/time-field/time-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "toast() from anywhere, stacked and timed.",
+      "dependencies": ["@remixicon/react", "motion", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/toast"
+      },
+      "files": [
+        {
+          "path": "components/base/toast/toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/notification/notification.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:ui",
+      "title": "Tree View",
+      "description": "Nested folders with selection and keyboard navigation.",
+      "dependencies": ["@remixicon/react", "motion", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/tree-view",
+        "type": "list"
+      },
+      "files": [
+        {
+          "path": "components/base/tree-view/tree-view.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Positioned hints on hover and focus.",
+      "dependencies": ["react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/tooltip"
+      },
+      "files": [
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "agent-thinking",
+      "type": "registry:block",
+      "title": "Agent Thinking",
+      "description": "Agent thinking indicators for chat composers.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/agent-thinking"
+      },
+      "files": [
+        {
+          "path": "components/application/agent-thinking/agent-thinking.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "composer-loader",
+      "type": "registry:block",
+      "title": "Composer Loader",
+      "description": "Orbiting light band for a working composer.",
+      "dependencies": ["tailwind-merge"],
+      "registryDependencies": ["@boardui/theme"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/composer-loader"
+      },
+      "files": [
+        {
+          "path": "components/application/composer-loader/composer-loader.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "auth-card",
+      "type": "registry:block",
+      "title": "Auth Card",
+      "description": "Sign-in and sign-up blocks with social login.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/auth-card",
+        "type": "form"
+      },
+      "files": [
+        {
+          "path": "components/application/auth/auth-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/application/auth/auth-media-carousel.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/link-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/divider/divider.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input-otp/input-otp.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-color-logos.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-providers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "data-grid",
+      "type": "registry:block",
+      "title": "Data Grid",
+      "description": "Editable spreadsheet with selection, filters, and live summaries.",
+      "dependencies": ["@remixicon/react", "motion", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/data-grid"
+      },
+      "files": [
+        {
+          "path": "components/application/data-grid/data-grid.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/application/data-grid/data-grid-utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/dropdown.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/select/select.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "Filters, selection, and pagination wired up.",
+      "dependencies": ["@remixicon/react", "@tanstack/react-table", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/data-table"
+      },
+      "files": [
+        {
+          "path": "components/application/data-table/data-table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/status-dot.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/dropdown.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/pagination/pagination.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/select/select.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/skeleton/skeleton.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/table/table.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:block",
+      "title": "Notification Center",
+      "description": "Grouped activity inbox with tabs and actions.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/notification-center"
+      },
+      "files": [
+        {
+          "path": "components/application/notification-center/notification-center.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "settings-modal",
+      "type": "registry:block",
+      "title": "Settings Modal",
+      "description": "Multi-page settings in a controlled dialog.",
+      "dependencies": [
+        "@internationalized/date",
+        "@remixicon/react",
+        "motion",
+        "react-aria-components",
+        "tailwind-merge"
+      ],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/settings-modal"
+      },
+      "files": [
+        {
+          "path": "components/application/settings/settings-modal.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/application/settings/plan-art-flame.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-modals.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-row.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-shortcut.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-token-modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-general.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-modal-context.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-marketplace.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-profile.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rows.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-editor.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-storage.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-tools.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/accent.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/theme-toggle.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/use-accent-selection.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/status-dot.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/date-picker.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/shared.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/dropdown.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/file-upload/file-upload.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/kbd/kbd.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/meter/meter.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/modal/modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/notification/notification.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/pagination/pagination.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/progress/progress.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/search-field/search-field.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/select/select.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-color-logos.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-providers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/switch/switch.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tabs/pill-tab.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/textarea/textarea.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:block",
+      "title": "Sidebar",
+      "description": "Floating app navigation with teams menu.",
+      "dependencies": [
+        "@internationalized/date",
+        "@remixicon/react",
+        "motion",
+        "react-aria-components",
+        "tailwind-merge"
+      ],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/sidebar"
+      },
+      "files": [
+        {
+          "path": "components/application/dashboard/dashboard-sidebar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-links.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-menu.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-tab-icon.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-user-menu.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/plan-art-flame.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-modals.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-row.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-shortcut.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-token-modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-general.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-modal-context.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-marketplace.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-profile.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rows.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-editor.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-storage.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-tools.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/accent.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/theme-toggle.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/use-accent-selection.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/counter.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/status-dot.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/date-picker.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/shared.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/dropdown.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/file-upload/file-upload.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/kbd/kbd.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/meter/meter.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/modal/modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/notification/notification.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/pagination/pagination.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/progress/progress.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/search-field/search-field.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/select/select.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-color-logos.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-providers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/switch/switch.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tabs/pill-tab.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/textarea/textarea.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "stat-cards",
+      "type": "registry:block",
+      "title": "Stat Cards",
+      "description": "KPI cards with delta chips or a footer band.",
+      "dependencies": ["@remixicon/react", "react-aria-components", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/stat-cards"
+      },
+      "files": [
+        {
+          "path": "components/application/dashboard/stat-cards.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "hooks/use-count-up.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "revenue-chart-card",
+      "type": "registry:block",
+      "title": "Revenue Chart",
+      "description": "This year against last, area over a dashed line.",
+      "dependencies": ["recharts", "tailwind-merge"],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/revenue-chart-card",
+        "type": "chart"
+      },
+      "files": [
+        {
+          "path": "components/application/dashboard/revenue-chart-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "hooks/use-count-up.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "chat-starter",
+      "type": "registry:block",
+      "title": "Chat Starter",
+      "description": "Free, deployable chat on your own model key.",
+      "dependencies": [
+        "@ai-sdk/react",
+        "@internationalized/date",
+        "@remixicon/react",
+        "@tanstack/react-table",
+        "ai",
+        "motion",
+        "react-aria-components",
+        "recharts",
+        "tailwind-merge"
+      ],
+      "registryDependencies": ["@boardui/previews"],
+      "meta": {
+        "docs": "https://www.boardui.com/components/chat-starter"
+      },
+      "files": [
+        {
+          "path": "components/application/agent-chat/agent-chat.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/application/agent-chat/agent-chat-actions.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/agent-chat-history.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/agent-chat-message.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/agent-composer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/demo-answers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/demo-transport.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-thinking/agent-thinking.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/app-shell.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/components-catalog.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/notification-bell.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/pro-offer-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/starter-notifications.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/auth/auth-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/auth/auth-media-carousel.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/composer-loader/composer-loader.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-sidebar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-links.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-menu.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-tab-icon.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-user-menu.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/orders-chart-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/revenue-chart-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/stat-cards.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/data-grid/data-grid-utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/data-grid/data-grid.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/data-table/data-table.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/accordion-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/color-picker-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/combobox-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/command-palette-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/component-preview-hrefs.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/component-previews-free.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/components-index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/context-menu-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/date-calendar-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/drawer-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/examples/data-grid-example.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/free-landing-previews.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/meter-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/modal-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/number-field-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/popover-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/preview-images.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/progress-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/search-field-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/showcase-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/skeleton-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/spinner-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/tag-group-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/time-field-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/toast-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/token-input-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/tree-view-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/hero-rays/hero-rays-config.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/hero-rays/hero-rays-shader.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/hero-rays/hero-rays.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/pro-logo-mark.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/tuning/tuning-types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/notification-center/notification-center-demo.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/notification-center/notification-center.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/plan-art-flame.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-modals.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-row.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-shortcut.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-token-modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-general.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-modal-context.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-marketplace.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-profile.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rows.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-editor.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-storage.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-tools.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/templates/pro-prompt-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/templates/pro-prompt-rays.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/accent.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/theme-toggle.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/use-accent-selection.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/accordion/accordion.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/announcement/announcement.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/counter.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/status-dot.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/breadcrumb/breadcrumb.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button-group.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/link-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/carousel/carousel.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/color-picker/color-picker.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/date-calendar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/date-picker.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/shared.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/divider/divider.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/drawer/drawer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/dropdown.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/file-upload/file-upload.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input-otp/input-otp.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/kbd/kbd.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/meter/meter.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/modal/modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/notification/notification.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/pagination/pagination.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/popover/popover.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/progress/progress.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/search-field/search-field.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/select/select.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/skeleton/skeleton.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/slider/slider.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-color-logos.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-providers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/switch/switch.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/table/table.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tabs/pill-tab.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tabs/tabs.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/textarea/textarea.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tree-view/tree-view.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "hooks/use-count-up.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/scroll-direction.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "registry:lib",
+      "dependencies": ["@fontsource-variable/inter", "react-aria-components", "tailwind-merge"],
+      "files": [
+        {
+          "path": "styles/globals.css",
+          "type": "registry:style"
+        },
+        {
+          "path": "styles/theme.css",
+          "type": "registry:style"
+        },
+        {
+          "path": "styles/typography.css",
+          "type": "registry:style"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "previews",
+      "type": "registry:lib",
+      "dependencies": [
+        "@ai-sdk/react",
+        "@internationalized/date",
+        "@remixicon/react",
+        "@tanstack/react-table",
+        "ai",
+        "motion",
+        "react-aria-components",
+        "recharts",
+        "tailwind-merge"
+      ],
+      "registryDependencies": ["@boardui/theme"],
+      "files": [
+        {
+          "path": "components/application/agent-chat/agent-chat-actions.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/agent-chat-history.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/agent-chat-message.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/agent-chat.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/agent-composer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/demo-answers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-chat/demo-transport.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/agent-thinking/agent-thinking.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/app-shell.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/components-catalog.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/notification-bell.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/pro-offer-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/app-shell/starter-notifications.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/auth/auth-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/auth/auth-media-carousel.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/composer-loader/composer-loader.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-sidebar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-links.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-menu.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-team-tab-icon.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/dashboard-user-menu.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/orders-chart-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/revenue-chart-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/dashboard/stat-cards.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/data-grid/data-grid-utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/data-grid/data-grid.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/data-table/data-table.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/accordion-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/color-picker-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/combobox-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/command-palette-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/component-preview-hrefs.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/component-previews-free.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/components-index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/context-menu-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/date-calendar-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/drawer-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/examples/data-grid-example.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/free-landing-previews.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/meter-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/modal-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/number-field-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/popover-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/preview-images.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/progress-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/search-field-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/showcase-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/skeleton-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/spinner-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/tag-group-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/time-field-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/toast-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/token-input-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/docs/tree-view-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/hero-rays/hero-rays-config.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/hero-rays/hero-rays-shader.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/hero-rays/hero-rays.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/pro-logo-mark.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/landing/tuning/tuning-types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/notification-center/notification-center-demo.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/notification-center/notification-center.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/plan-art-flame.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance-preview.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-appearance.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-modals.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-billing.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-row.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop-shortcut.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-desktop.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer-token-modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-developer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-general.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-git.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-modal-context.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-marketplace.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-plugins.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-profile.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rows.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-editor.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-rules.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills-parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-skills.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-storage.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/settings/settings-tools.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/templates/pro-prompt-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/templates/pro-prompt-rays.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/accent.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/theme-toggle.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/application/theme/use-accent-selection.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/accordion/accordion.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/announcement/announcement.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/avatar/avatar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/chip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/counter.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/badges/status-dot.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/breadcrumb/breadcrumb.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button-group.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/close-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/buttons/link-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/carousel/carousel.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox-glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/checkbox/checkbox.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/color-picker/color-picker.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/date-calendar.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/date-picker.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/date-picker/shared.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/divider/divider.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/drawer/drawer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/dropdown.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/dropdown/menu-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/file-upload/file-upload.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input-otp/input-otp.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/hint-text.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/input/label.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/kbd/kbd.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/meter/meter.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/modal/modal.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/notification/notification.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/pagination/pagination.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/popover/popover.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/progress/progress.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio-card.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/radio/radio.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/search-field/search-field.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/segmented-control/segmented-control.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/select/select.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/skeleton/skeleton.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/slider/slider.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-color-logos.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/social-button/social-providers.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/spinner/spinner.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/switch/switch.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/table/table.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tabs/pill-tab.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tabs/tabs.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/textarea/textarea.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tooltip/tooltip.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/base/tree-view/tree-view.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/direction/direction.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/icons/chevrons.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/scroll-fade/scroll-fade.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/foundations/template-copy/template-copy.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "hooks/use-count-up.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/cx.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/directional-icon.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/scroll-direction.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "utils/use-dismiss-on-outside-press.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  ]
+}

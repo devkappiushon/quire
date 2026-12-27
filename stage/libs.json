@@ -55,5 +55,19 @@
     "roots": [""],
     "demos": "suffix",
     "ignore": ["@bklitui/ui", "topojson-specification"]
+  },
+  "boardui": {
+    "repo": "BoardUI/boardui",
+    "index": "scripts/catalog/registries/boardui.json",
+    "roots": [""],
+    "demos": "suffix",
+    "keepPaths": true,
+    "pins": [
+      "@tanstack/react-table@8.21.3",
+      "ai@7.0.87",
+      "@ai-sdk/react@4.0.90",
+      "react-aria-components@1.17.0",
+      "recharts@3.9.2"
+    ]
   }
 }
