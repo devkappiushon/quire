@@ -3,6 +3,7 @@
 import type { ImportChoice } from "@/components/ImportDialog";
 import type { Flash } from "@/components/app/useToast";
 import { agentText } from "@/lib/agentText";
+import { withFollowed } from "@/lib/followed";
 import { matchLibrary, titleFromUrl } from "@/lib/libraries";
 import { type CollectionIconId, DEFAULT_COLLECTION_ICON } from "@/lib/collectionIcons";
 import { type Bookmark, type Collection, type Library, fetchMeta, normalizeUrl, toComponent, uid } from "@/lib/store";
@@ -107,7 +108,14 @@ export function useLibraryActions({
     else saveFromCatalog(c);
   };
 
-  const setFollowed = (next: Set<string>) => update((l) => ({ ...l, sources: [...next] }));
+  const setFollowed = (next: Set<string>) =>
+    update((l) =>
+      withFollowed(
+        l,
+        next,
+        catalog?.libraries.map((x) => x.id),
+      ),
+    );
 
   const followCurated = (raw: string) => {
     const url = normalizeUrl(raw);

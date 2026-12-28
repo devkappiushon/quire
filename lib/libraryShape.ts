@@ -72,6 +72,7 @@ export function cleanLibrary(v: unknown): Library | null {
     collections: kept(Array.isArray(l.collections) ? l.collections : [], cleanCollection, MAX_COLLECTIONS),
     ...(l.mode === "curated" || l.mode === "scratch" ? { mode: l.mode } : {}),
     ...(Array.isArray(l.sources) ? { sources: texts(l.sources, 200) } : {}),
+    ...(Array.isArray(l.seen) ? { seen: texts(l.seen, 200) } : {}),
     ...(Array.isArray(l.siteOrder) ? { siteOrder: texts(l.siteOrder, 200) } : {}),
   };
 }

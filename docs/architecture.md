@@ -221,6 +221,12 @@ localStorage "quire:v1" ◀──▶ lib/store.ts (external store) ──useLibr
   inject an SVG. The default, a plain folder, is not stored: a collection without `icon` (every collection saved
   before icons existed) shows the folder, and `cleanLibrary` drops an id it does not know. The sidebar picks the
   icon in the same row as the name, so that row commits only when focus leaves both the row and the icon popover.
+- The library stores the followed catalog libraries in `sources` and, next to it, `seen`: the catalog libraries
+  that existed when that choice was made. `lib/followed.ts` adds every catalog library missing from `seen`, so a
+  library added to the catalog later shows up for visitors who already have a saved library. A library the
+  visitor turned off stays off, because it is in `seen` and not in `sources`. Libraries saved before `seen`
+  existed fall back to `sources`, so any library they never had comes in once. A library started from scratch
+  follows only what the visitor picked and gets no new libraries.
 - ESLint allows plain `<img>`: previews and favicons are files Quire serves itself or third-party images it does
   not resize, and the worker has no image optimizer.
 
