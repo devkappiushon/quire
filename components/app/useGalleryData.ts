@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { type Library, selectView, toComponent } from "@/lib/store";
 import { typeById } from "@/lib/types";
 import type { ClientCatalog, GalleryItem } from "@/lib/useCatalog";
+import { followedLibraries } from "@/lib/followed";
 import { mix } from "@/lib/groups";
 import { type View, siteKey, siteView, typeView } from "@/lib/view";
 
@@ -33,10 +34,10 @@ export function useGalleryData({
 }) {
   const fresh = !lib.mode && lib.bookmarks.length === 0;
 
-  const followed = useMemo(() => {
-    if (lib.sources) return new Set(lib.sources);
-    return new Set((lib.mode === "curated" || fresh) && catalog ? catalog.libraries.map((l) => l.id) : []);
-  }, [lib.sources, lib.mode, fresh, catalog]);
+  const followed = useMemo(
+    () => followedLibraries(lib, catalog?.libraries.map((l) => l.id) ?? [], fresh),
+    [lib, fresh, catalog],
+  );
 
   const byDocs = useMemo(
     () => new Map((catalog?.components ?? []).map((c) => [c.docs.replace(/\/$/, ""), c])),

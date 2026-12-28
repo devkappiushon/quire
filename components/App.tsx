@@ -32,6 +32,7 @@ import { type GalleryItem, useCatalog } from "@/lib/useCatalog";
 import { useIntro } from "@/lib/useIntro";
 import { PAGES, type View, isGallery, siteView, typeView } from "@/lib/view";
 import { type FilterMode, filterSearch, resolveFilter } from "@/lib/filters";
+import { withFollowed } from "@/lib/followed";
 
 type AppDialog = { kind: "import"; url: string } | { kind: "delete"; id: string } | null;
 
@@ -120,7 +121,11 @@ export default function App() {
 
   useEffect(() => {
     if (ready && catalog && fresh)
-      update((l) => (l.mode ? l : { ...l, mode: "curated", sources: l.sources ?? catalog.libraries.map((x) => x.id) }));
+      update((l) => {
+        if (l.mode) return l;
+        const ids = catalog.libraries.map((x) => x.id);
+        return withFollowed({ ...l, mode: "curated" }, l.sources ?? ids, ids);
+      });
   }, [ready, catalog, fresh, update]);
 
   const importFromAddress = useEffectEvent(() => {

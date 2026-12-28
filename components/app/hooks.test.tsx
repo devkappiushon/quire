@@ -272,5 +272,6 @@ describe("useLibraryActions", () => {
     const { result } = setup();
     act(() => result.current.actions.setFollowed(new Set(["animate-ui"])));
     expect(result.current.lib.sources).toEqual(["animate-ui"]);
+    expect(result.current.lib.seen).toEqual(["magicui"]);
   });
 });

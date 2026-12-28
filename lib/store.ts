@@ -36,6 +36,7 @@ export type Library = {
   collections: Collection[];
   mode?: "curated" | "scratch";
   sources?: string[];
+  seen?: string[];
   siteOrder?: string[];
 };
 
