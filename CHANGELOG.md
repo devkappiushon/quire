@@ -62,6 +62,8 @@ cut.
 
 ### Fixed
 
+- New catalog libraries (SakaniUI, Bklit UI, BoardUI) now show up for visitors who opened the gallery before they
+  were added. Their browser had kept only the old list of followed libraries.
 - Scrolling the gallery no longer stutters. Live previews do not start while the page scrolls, start one per
   frame once it stops, and stay mounted through a short scroll back. Fewer rows below the screen preload, cards far
   from the screen skip rendering, and new rows render without blocking input.
