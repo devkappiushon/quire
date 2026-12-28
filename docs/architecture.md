@@ -366,7 +366,7 @@ and Headless UI).
 
 ## Importing a library
 
-`npm run import -- <site> [--repo owner/name]` brings a shadcn-registry library into the catalog with the same
+`bun run import <site> [--repo owner/name]` brings a shadcn-registry library into the catalog with the same
 previews as the curated ones. It runs six steps, and `--from` and `--until` run part of them:
 
 | Step | What it does | Stops when |
@@ -468,7 +468,7 @@ source roots, and whether demos are named `<name>-demo` (`suffix`) or `demo-<nam
 is missing, `install.mjs` builds it from the `registry.json` entry and the source files. Relative imports that no
 item lists are fetched from the same source root.
 
-Run locally, the import does not upload previews. Run `npm run previews:upload` after the pull request is
+Run locally, the import does not upload previews. Run `bun run previews:upload` after the pull request is
 reviewed.
 
 ### The import agent on Vercel
@@ -511,13 +511,18 @@ flowchart LR
   have no light branch, and the stage records one image and one live demo per component, all in
   the dark theme (`theme=dark`). The stage's own libraries still carry their light CSS, because the demos
   are theirs.
-- Recorded previews (`public/previews/`) live in Vercel Blob, not in Git. `npm run previews:upload` sends the
+- Recorded previews (`public/previews/`) live in Vercel Blob, not in Git. `bun run previews:upload` sends the
   files whose size changed. `next.config.ts` rewrites `/previews/*` to `QUIRE_PREVIEWS_URL` only as a
   fallback, so a local file still wins in development and URLs in `lib/catalog/stage.json` stay relative, which
   keeps the CSP at `'self'`.
 - `@vercel/analytics` and `@vercel/speed-insights` load from `/_vercel/`, on the same origin, so the CSP needs no
   extra host. They do nothing outside Vercel.
 - CI uses Node 24, the Vercel default.
+- Bun (`packageManager` in `package.json`) installs the packages, from `bun.lock`, and runs the scripts. The
+  production functions still run on Node 24: `engines.node` keeps Vercel on Node until the Bun runtime leaves
+  beta and Next.js runs on it in a preview deployment. This is step 0 of the move to Effect and Bun. `@swc/core`'s
+  `postinstall` stays blocked: it only fetches a WebAssembly fallback when the native binary is missing. The import
+  sandbox installs Bun from npm, because its image ships only Node.
 - `app/layout.tsx` and `components/app/useDropServiceWorkers.ts` remove any service worker on the origin and reload once. Quire
   registers none, but `localhost:3000` is shared by many projects and a stale worker breaks hydration.
 - On quire.fyi, Cloudflare adds its managed content-signal block above `app/robots.ts`'s rules.

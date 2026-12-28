@@ -15,7 +15,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 860 } } }],
   webServer: {
-    command: process.env.CI ? `npx next start -p ${PORT}` : `npm run dev -- -p ${PORT}`,
+    command: process.env.CI ? `bun run start -p ${PORT}` : `bun run dev -p ${PORT}`,
     url: `http://localhost:${PORT}/app`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

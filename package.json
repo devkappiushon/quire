@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "packageManager": "bun@1.4.5",
   "engines": {
     "node": ">=24"
   },
@@ -16,10 +17,10 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check:comments": "node scripts/check-comments.mjs",
-    "check": "npm run check:comments && npm run format:check && npm run lint && npm run typecheck && npm test",
-    "previews:upload": "node stage/upload-previews.mjs",
-    "import": "node scripts/import-library.ts",
+    "check:comments": "bun scripts/check-comments.mjs",
+    "check": "bun run check:comments && bun run format:check && bun run lint && bun run typecheck && bun run test",
+    "previews:upload": "bun stage/upload-previews.mjs",
+    "import": "bun scripts/import-library.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
