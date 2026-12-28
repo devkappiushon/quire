@@ -61,5 +61,17 @@
     "install": "npx shadcn@latest add @bklit/{name}",
     "license": "MIT",
     "item": "https://bklit.com/r/{name}.json"
+  },
+  {
+    "id": "boardui",
+    "name": "BoardUI",
+    "url": "https://www.boardui.com",
+    "blurb": "React components for dashboards and agentic interfaces, on React Aria and Tailwind CSS v4.",
+    "repo": "BoardUI/boardui",
+    "path": "scripts/catalog/registries/boardui.json",
+    "registry": "scripts/catalog/registries/boardui.json",
+    "docs": "https://www.boardui.com/components/{name}",
+    "install": "npx boardui@latest add {name}",
+    "license": "MIT"
   }
 ]

@@ -443,6 +443,20 @@ streams, so those three use demos in `stage/custom/bklit`. The registry names `@
 `npm i`. Demos named `<name>-example` are found like `<name>-demo`. To refresh, clone the repository again, rerun
 the script and rerun the import.
 
+BoardUI (boardui.com) is not a shadcn registry. Its CLI (`npx boardui add`) reads from the site, which the cloud
+proxy blocks, and the public repository `BoardUI/boardui` holds only the free tier as a Next.js app with every
+source under `components/`, `utils/` and `styles/`. `scripts/import/boardui-registry.ts <clone>` reads the docs
+index in `components/application/docs/components-index.ts` and keeps the free, shipped entries of the Base,
+Blocks, Charts and Templates sections (59). Each becomes an item with the source file named after it (two are
+mapped by hand: `sidebar` and `chat-starter`), every file it reaches through relative or `@/` imports, the docs
+page in `meta.docs` and, where the type regex picks the wrong family, `meta.type`. Two `registry:lib` items carry
+what every demo needs: `theme` (the three stylesheets and the direction provider) and `previews` (the repository's
+own `component-previews-free.tsx` and everything it reaches). The script also writes one demo per item in
+`stage/custom/boardui`, which renders that item's card preview from `FREE_COMPONENT_PREVIEWS` in a box the size of
+the card on boardui.com, so the stage shows what the site shows. Composer Loader has no card preview; its demo is
+written by hand. `stage/libs.json` pins the majors the repository uses, because `@tanstack/react-table` 9 drops
+`useReactTable`. To refresh, clone the repository again, rerun the script and rerun the import.
+
 `stage/libs.json` holds what `install.mjs` needs per library: the repo, the folder of built registry items, the
 source roots, and whether demos are named `<name>-demo` (`suffix`) or `demo-<name>` (`prefix`). When a built item
 is missing, `install.mjs` builds it from the `registry.json` entry and the source files. Relative imports that no

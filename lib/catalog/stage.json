@@ -11707,5 +11707,949 @@
     800
    ]
   }
+ },
+ "boardui/accordion": {
+  "image": "/previews/boardui/accordion.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=accordion&theme=dark&live=1",
+   "frame": [
+    469.4,
+    293.4,
+    341.1,
+    213.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/agent-thinking": {
+  "image": "/previews/boardui/agent-thinking.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=agent-thinking&theme=dark&live=1",
+   "frame": [
+    479.9,
+    300.5,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/announcement": {
+  "image": "/previews/boardui/announcement.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=announcement&theme=dark&live=1",
+   "frame": [
+    473.6,
+    296,
+    332.8,
+    208
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/auth-card": {
+  "image": "/previews/boardui/auth-card.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=auth-card&theme=dark&live=1",
+   "frame": [
+    407,
+    268.1,
+    447.7,
+    279.8
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/avatar": {
+  "image": "/previews/boardui/avatar.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=avatar&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/breadcrumb": {
+  "image": "/previews/boardui/breadcrumb.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=breadcrumb&theme=dark&live=1",
+   "frame": [
+    480.1,
+    300.8,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/button": {
+  "image": "/previews/boardui/button.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=button&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/button-group": {
+  "image": "/previews/boardui/button-group.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=button-group&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/carousel": {
+  "image": "/previews/boardui/carousel.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=carousel&theme=dark&live=1",
+   "frame": [
+    480,
+    363,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/chat-starter": {
+  "image": "/previews/boardui/chat-starter.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=chat-starter&theme=dark&live=1",
+   "frame": [
+    273.4,
+    171.4,
+    733.2,
+    458.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/checkbox": {
+  "image": "/previews/boardui/checkbox.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=checkbox&theme=dark&live=1",
+   "frame": [
+    479.9,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/chip": {
+  "image": "/previews/boardui/chip.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=chip&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/close-button": {
+  "image": "/previews/boardui/close-button.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=close-button&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/color-picker": {
+  "image": "/previews/boardui/color-picker.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=color-picker&theme=dark&live=1",
+   "frame": [
+    457,
+    285.2,
+    366.1,
+    228.8
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/combobox": {
+  "image": "/previews/boardui/combobox.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=combobox&theme=dark&live=1",
+   "frame": [
+    480,
+    282,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/command-palette": {
+  "image": "/previews/boardui/command-palette.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=command-palette&theme=dark&live=1",
+   "frame": [
+    460.2,
+    287.6,
+    359.7,
+    224.8
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/composer-loader": {
+  "image": "/previews/boardui/composer-loader.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=composer-loader&theme=dark&live=1",
+   "frame": [
+    384,
+    240,
+    512,
+    320
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/context-menu": {
+  "image": "/previews/boardui/context-menu.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=context-menu&theme=dark&live=1",
+   "frame": [
+    479.1,
+    298.8,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/data-grid": {
+  "image": "/previews/boardui/data-grid.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=data-grid&theme=dark&live=1",
+   "frame": [
+    409.2,
+    274.9,
+    366.6,
+    229.1
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/data-table": {
+  "image": "/previews/boardui/data-table.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=data-table&theme=dark&live=1",
+   "frame": [
+    409.2,
+    274.9,
+    366.6,
+    229.1
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/date-calendar": {
+  "image": "/previews/boardui/date-calendar.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=date-calendar&theme=dark&live=1",
+   "frame": [
+    453.6,
+    283.5,
+    372.7,
+    233
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/date-picker": {
+  "image": "/previews/boardui/date-picker.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=date-picker&theme=dark&live=1",
+   "frame": [
+    413.9,
+    273.4,
+    421.1,
+    263.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/divider": {
+  "image": "/previews/boardui/divider.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=divider&theme=dark&live=1",
+   "frame": [
+    480,
+    298.1,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/drawer": {
+  "image": "/previews/boardui/drawer.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=drawer&theme=dark&live=1",
+   "frame": [
+    408.5,
+    236.3,
+    471,
+    294.4
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/dropdown": {
+  "image": "/previews/boardui/dropdown.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=dropdown&theme=dark&live=1",
+   "frame": [
+    448.5,
+    278.8,
+    383,
+    239.4
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/file-upload": {
+  "image": "/previews/boardui/file-upload.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=file-upload&theme=dark&live=1",
+   "frame": [
+    470.4,
+    285,
+    339.2,
+    212
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/input": {
+  "image": "/previews/boardui/input.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=input&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/input-otp": {
+  "image": "/previews/boardui/input-otp.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=input-otp&theme=dark&live=1",
+   "frame": [
+    467.8,
+    292.4,
+    344.3,
+    215.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/link-button": {
+  "image": "/previews/boardui/link-button.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=link-button&theme=dark&live=1",
+   "frame": [
+    477.5,
+    301.1,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/meter": {
+  "image": "/previews/boardui/meter.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=meter&theme=dark&live=1",
+   "frame": [
+    480,
+    302.3,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/modal": {
+  "image": "/previews/boardui/modal.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=modal&theme=dark&live=1",
+   "frame": [
+    460.8,
+    288,
+    358.4,
+    224
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/notification": {
+  "image": "/previews/boardui/notification.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=notification&theme=dark&live=1",
+   "frame": [
+    468.5,
+    292.8,
+    343,
+    214.4
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/notification-center": {
+  "image": "/previews/boardui/notification-center.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=notification-center&theme=dark&live=1",
+   "frame": [
+    406.2,
+    271,
+    438.3,
+    273.9
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/number-field": {
+  "image": "/previews/boardui/number-field.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=number-field&theme=dark&live=1",
+   "frame": [
+    480,
+    302.3,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/pagination": {
+  "image": "/previews/boardui/pagination.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=pagination&theme=dark&live=1",
+   "frame": [
+    409.6,
+    256,
+    460.8,
+    288
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/popover": {
+  "image": "/previews/boardui/popover.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=popover&theme=dark&live=1",
+   "frame": [
+    471,
+    294.9,
+    337.9,
+    211.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/progress": {
+  "image": "/previews/boardui/progress.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=progress&theme=dark&live=1",
+   "frame": [
+    480,
+    303,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/radio": {
+  "image": "/previews/boardui/radio.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=radio&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/revenue-chart-card": {
+  "image": "/previews/boardui/revenue-chart-card.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=revenue-chart-card&theme=dark&live=1",
+   "frame": [
+    402.2,
+    254.4,
+    491.5,
+    307.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/search-field": {
+  "image": "/previews/boardui/search-field.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=search-field&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/segmented-control": {
+  "image": "/previews/boardui/segmented-control.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=segmented-control&theme=dark&live=1",
+   "frame": [
+    474.9,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/select": {
+  "image": "/previews/boardui/select.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=select&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/settings-modal": {
+  "image": "/previews/boardui/settings-modal.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=settings-modal&theme=dark&live=1",
+   "frame": [
+    402.5,
+    271,
+    438.3,
+    273.9
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/sidebar": {
+  "image": "/previews/boardui/sidebar.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=sidebar&theme=dark&live=1",
+   "frame": [
+    423.9,
+    274.5,
+    432.1,
+    270.1
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/skeleton": {
+  "image": "/previews/boardui/skeleton.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=skeleton&theme=dark&live=1",
+   "frame": [
+    478.2,
+    298.9,
+    323.6,
+    202.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/slider": {
+  "image": "/previews/boardui/slider.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=slider&theme=dark&live=1",
+   "frame": [
+    479.8,
+    298,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/social-button": {
+  "image": "/previews/boardui/social-button.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=social-button&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/spinner": {
+  "image": "/previews/boardui/spinner.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=spinner&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/stat-cards": {
+  "image": "/previews/boardui/stat-cards.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=stat-cards&theme=dark&live=1",
+   "frame": [
+    409.8,
+    268,
+    422.4,
+    264
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/switch": {
+  "image": "/previews/boardui/switch.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=switch&theme=dark&live=1",
+   "frame": [
+    480,
+    300,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/table": {
+  "image": "/previews/boardui/table.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=table&theme=dark&live=1",
+   "frame": [
+    384,
+    221.5,
+    512,
+    320
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/tabs": {
+  "image": "/previews/boardui/tabs.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=tabs&theme=dark&live=1",
+   "frame": [
+    409.6,
+    261,
+    460.8,
+    288
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/tag-group": {
+  "image": "/previews/boardui/tag-group.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=tag-group&theme=dark&live=1",
+   "frame": [
+    474.4,
+    300.5,
+    325.1,
+    203.2
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/textarea": {
+  "image": "/previews/boardui/textarea.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=textarea&theme=dark&live=1",
+   "frame": [
+    480,
+    299.3,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/time-field": {
+  "image": "/previews/boardui/time-field.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=time-field&theme=dark&live=1",
+   "frame": [
+    480,
+    302.3,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/toast": {
+  "image": "/previews/boardui/toast.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=toast&theme=dark&live=1",
+   "frame": [
+    511.9,
+    315.3,
+    350.4,
+    219
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/token-input": {
+  "image": "/previews/boardui/token-input.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=token-input&theme=dark&live=1",
+   "frame": [
+    470.1,
+    294.3,
+    339.8,
+    212.4
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/tooltip": {
+  "image": "/previews/boardui/tooltip.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=tooltip&theme=dark&live=1",
+   "frame": [
+    485,
+    297.1,
+    320,
+    200
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
+ },
+ "boardui/tree-view": {
+  "image": "/previews/boardui/tree-view.webp",
+  "live": {
+   "src": "/stage/boardui/index.html?c=tree-view&theme=dark&live=1",
+   "frame": [
+    404.5,
+    260.8,
+    471,
+    294.4
+   ],
+   "view": [
+    1280,
+    800
+   ]
+  }
  }
 }
