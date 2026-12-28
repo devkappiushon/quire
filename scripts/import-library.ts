@@ -53,7 +53,7 @@ if (STEPS.indexOf(from) > STEPS.indexOf(until)) {
 const runs = (s: Step) => STEPS.indexOf(s) >= STEPS.indexOf(from) && STEPS.indexOf(s) <= STEPS.indexOf(until);
 
 if (!input && !arg("repo") && !arg("id")) {
-  console.log(`Usage: npm run import -- <site url | @scope> [--repo owner/name] [--id id] [--name "Name"]
+  console.log(`Usage: bun run import <site url | @scope> [--repo owner/name] [--id id] [--name "Name"]
   [--blurb "One line."] [--docs "https://site/docs/{name}"] [--registry scripts/catalog/registries/id.json]
   [--install "npx tool add {name}"] [--full-titles] [--keep-paths] [--from step] [--until step] [--port 5190]
   [--only name,name] records only those components

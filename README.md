@@ -43,8 +43,8 @@ npx skills add rickmff/quire --skill quire
 ## Run it locally
 
 ```bash
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Open [localhost:3000](http://localhost:3000). It runs with no keys. Every variable in [.env.example](.env.example) is

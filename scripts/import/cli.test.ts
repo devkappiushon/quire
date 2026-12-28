@@ -14,7 +14,7 @@ const runCliAsync = (...args: string[]) =>
     child.on("close", (status) => resolve({ status, stderr }));
   });
 
-describe("npm run import", () => {
+describe("bun run import", () => {
   it("refuses a step name it does not know", () => {
     const r = runCli("--id", "x", "--from", "catlog");
     expect(r.status).toBe(1);

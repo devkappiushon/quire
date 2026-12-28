@@ -1,8 +1,8 @@
 # Quire
 
-- Do not write code comments. `npm run check:comments` fails on them in CI. What the code cannot say goes in
+- Do not write code comments. `bun run check:comments` fails on them in CI. What the code cannot say goes in
   `docs/architecture.md`.
-- Before you finish, run `npm run check` and `npm run build`.
+- Before you finish, run `bun run check` and `bun run build`.
 
 ## Where things live
 
@@ -16,7 +16,7 @@
 | `lib/` | Logic with no markup. Browser state: `store.ts` (the library in localStorage), `useCatalog.ts`, `useIntro.ts`, `media.ts`. Shared rules: `view.ts` (views and their URLs), `filters.ts` (the gallery filter), `groups.ts`, `types.ts` and `motion.ts` (taxonomy), `libraries.ts`. Server only: `net.ts`, `mcp.ts` (protocol), `mcpTools.ts`, `mcpShapes.ts` and `mcpGuide.ts` (tools, output shapes, resources and prompts), `source.ts`, `capture.ts`, `rateLimit.ts`. |
 | `lib/catalog/` | The curated catalog: `data.json` (generated), its schema, search and facets. |
 | `scripts/` | The catalog build (`build-catalog.ts`, `catalog/sources.ts`), the library import (`import-library.ts`, `import/`, `catalog/imported.json`) and the comment check. |
-| `stage/` | The preview stage that builds live demos into `public/stage/` and records previews into `public/previews/`, which `npm run previews:upload` sends to Vercel Blob (the folder is not in Git). |
+| `stage/` | The preview stage that builds live demos into `public/stage/` and records previews into `public/previews/`, which `bun run previews:upload` sends to Vercel Blob (the folder is not in Git). |
 | `capture/`, `extension/` | The optional capture service and the Chrome extension. |
 | `e2e/` | Playwright end-to-end tests. Unit tests sit next to the code they test, as `*.test.ts`. |
 | `skills/quire/` | The agent skill that `npx skills add rickmff/quire --skill quire` installs. Keep its MCP tool names and motion rules in step with `lib/mcpTools.ts`. |

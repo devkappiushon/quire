@@ -23,6 +23,8 @@ cut.
 
 ### Changed
 
+- Bun replaces npm as the package manager and script runner. `bun.lock` replaces `package-lock.json`, CI installs
+  with `bun install --frozen-lockfile`, and the site still runs on Node 24 in production.
 - The MCP server follows the Anthropic MCP best-practice skills. Tools are named `quire_*` (the old names still
   work), check their arguments and answer a wrong one with how to fix it, return typed `structuredContent` with an
   output schema, and carry a title and full read-only annotations. `quire_search_components` pages with `offset`

@@ -2,7 +2,7 @@
 
 ## How I checked it
 
-- [ ] `npm run check`
-- [ ] `npm run build`
-- [ ] `npm run test:e2e`, if the change touches the UI
+- [ ] `bun run check`
+- [ ] `bun run build`
+- [ ] `bun run test:e2e`, if the change touches the UI
 - [ ] A line under **Unreleased** in `CHANGELOG.md`, if a user would notice it

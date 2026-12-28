@@ -11,13 +11,13 @@ Nothing was deleted. One flag turns everything on again.
 `lib/features.ts` exports `USER_ADDS`. It is `true` only when the build has `NEXT_PUBLIC_QUIRE_USER_ADDS=1`.
 
 ```bash
-NEXT_PUBLIC_QUIRE_USER_ADDS=1 npm run dev
+NEXT_PUBLIC_QUIRE_USER_ADDS=1 bun run dev
 ```
 
-The value is read at build time, so set it before `npm run build` for a production build. For a local
+The value is read at build time, so set it before `bun run build` for a production build. For a local
 checkout, put it in `.env.local`.
 
-The repository bans code comments (`npm run check:comments`), so the code is not commented out. Each entry
+The repository bans code comments (`bun run check:comments`), so the code is not commented out. Each entry
 point checks the flag instead.
 
 ## What is paused

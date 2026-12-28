@@ -17,8 +17,8 @@ You need Node 24 (see `.nvmrc`). No account, key or database is needed.
 ```bash
 git clone https://github.com/rickmff/quire.git
 cd quire
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Open [localhost:3000](http://localhost:3000). Every variable in [.env.example](.env.example) is optional; the README
@@ -27,7 +27,7 @@ says what each one turns on.
 ## How the code is written
 
 - **No code comments.** Names, types and small functions carry the meaning. What the code cannot say goes in
-  [docs/architecture.md](docs/architecture.md). `npm run check:comments` fails on a comment, so CI fails too.
+  [docs/architecture.md](docs/architecture.md). `bun run check:comments` fails on a comment, so CI fails too.
 - **Explicit states.** A part of the UI with a few real states keeps them in one value of a named union.
   `lib/useIntro.ts` is the model.
 - **Untrusted links.** Server code that fetches a link a person supplied goes through `fetchText` or `safeUrl` in
@@ -43,12 +43,12 @@ says what each one turns on.
 Run these before you push. CI runs the same commands on every pull request.
 
 ```bash
-npm run check
-npm run build
-npm run test:e2e
+bun run check
+bun run build
+bun run test:e2e
 ```
 
-`npm run check` runs the comment check, Prettier, ESLint, the type check and the unit tests. `npm run format` fixes
+`bun run check` runs the comment check, Prettier, ESLint, the type check and the unit tests. `bun run format` fixes
 formatting.
 
 ## Pull requests
@@ -66,7 +66,7 @@ Quire follows [Semantic Versioning](https://semver.org). Below 1.0, a minor vers
 tools, and a patch version fixes.
 
 1. Move the **Unreleased** entries in `CHANGELOG.md` under a new version heading with the date.
-2. Run `npm version <version> --no-git-tag-version`.
+2. Run `bun pm version <version> --no-git-tag-version`.
 3. Commit, tag the commit `v<version>` and push the tag. The [release workflow](.github/workflows/release.yml)
    checks the tag against `package.json` and publishes the GitHub release.
 
