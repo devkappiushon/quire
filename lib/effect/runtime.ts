@@ -9,8 +9,6 @@ export const ServerLayer = Layer.mergeAll(Net.layer.pipe(Layer.provide(Transport
   Layer.provideMerge(ServerConfig.layer),
 );
 
-export type ServerServices = Layer.Success<typeof ServerLayer>;
-
 export const memoMap = Layer.makeMemoMapUnsafe();
 
 export const serverRuntime = ManagedRuntime.make(ServerLayer, { memoMap });

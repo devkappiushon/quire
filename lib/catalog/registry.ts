@@ -48,8 +48,6 @@ const indexEntry = Schema.decodeUnknownOption(RegistryIndexEntry);
 const head = Schema.decodeUnknownOption(RegistryHead);
 const source = Schema.decodeUnknownOption(Schema.fromJsonString(RegistrySource));
 
-export const decodeRegistryItem = (value: unknown): RegistryItem | undefined => Option.getOrUndefined(item(value));
-
 export const registrySourceFromJson = (text: string): RegistrySource | undefined => Option.getOrUndefined(source(text));
 
 export function decodeRegistry(value: unknown): Registry | undefined {

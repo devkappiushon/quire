@@ -7,7 +7,7 @@ their licences.
 | --- | --- | --- |
 | [Magic UI](https://github.com/magicuidesign/magicui) components, built for live demos and recorded as previews | `public/stage/magicui/`, `public/previews/magicui/` | MIT |
 | [Animate UI](https://github.com/imskyleen/animate-ui) components, built for live demos and recorded as previews | `public/stage/animate-ui/`, `public/previews/animate-ui/`, `stage/custom/animate-ui/` (a patched demo file) | MIT + Commons Clause |
-| [shadcn/ui](https://github.com/shadcn-ui/ui) select and tooltip, restyled | `components/ui/` | MIT |
+| [shadcn/ui](https://github.com/shadcn-ui/ui) tooltip, restyled | `components/ui/` | MIT |
 | npm packages bundled into the stage builds (React, Motion, Radix and the others in `stage/template/package.json` and each library's demo dependencies) | `public/stage/` | each package's own licence, MIT for most |
 
 The catalog in `lib/catalog/data.json` holds names, descriptions and links read from each library's public registry;
