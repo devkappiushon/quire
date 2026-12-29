@@ -1,11 +1,10 @@
 import { Effect } from "effect";
-import { Capture } from "@/lib/capture";
-import { runRoute } from "@/lib/effect/runtime";
+import { Capture, runCaptureRoute } from "@/lib/capture";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return runRoute(
+  return runCaptureRoute(
     "GET /api/status",
     Effect.gen(function* () {
       const capture = yield* Capture;

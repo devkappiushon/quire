@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { gzipSync } from "node:zlib";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pinnedFetch, publicLookup } from "./pinned";
 
 let server: Server;
@@ -19,7 +19,6 @@ beforeAll(async () => {
 });
 
 afterAll(() => new Promise((done) => server.close(done)));
-afterEach(() => vi.unstubAllEnvs());
 
 describe("publicLookup", () => {
   it("refuses a name that resolves to a private address", async () => {
@@ -44,18 +43,19 @@ describe("pinnedFetch", () => {
   });
 
   it("reads a page, sends the headers and unpacks gzip when the check is off", async () => {
-    vi.stubEnv("QUIRE_SKIP_DNS_CHECK", "1");
-    const plain = await pinnedFetch(new URL(`${origin}/`), { headers: { "user-agent": "QuireTest" } });
+    const plain = await pinnedFetch(new URL(`${origin}/`), {
+      headers: { "user-agent": "QuireTest" },
+      skipDnsCheck: true,
+    });
     expect(plain.status).toBe(200);
     expect(plain.headers.get("x-agent")).toBe("QuireTest");
     expect(await plain.text()).toBe("plain");
-    const packed = await pinnedFetch(new URL(`${origin}/gzip`));
+    const packed = await pinnedFetch(new URL(`${origin}/gzip`), { skipDnsCheck: true });
     expect(await packed.text()).toBe("packed");
   });
 
   it("hands a redirect back without following it", async () => {
-    vi.stubEnv("QUIRE_SKIP_DNS_CHECK", "1");
-    const res = await pinnedFetch(new URL(`${origin}/moved`));
+    const res = await pinnedFetch(new URL(`${origin}/moved`), { skipDnsCheck: true });
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("/there");
   });

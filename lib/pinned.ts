@@ -12,8 +12,7 @@ export function publicLookup(hostname: string, options: LookupOptions, callback:
   lookup(hostname, { ...options, all: true }, (err, found) => {
     if (err) return callback(err, "");
     const addresses = found as LookupAddress[];
-    const open = process.env.QUIRE_SKIP_DNS_CHECK === "1";
-    if (!addresses.length || (!open && addresses.some((a) => isPrivateAddress(a.address))))
+    if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address)))
       return callback(Object.assign(new Error(`${hostname} resolves to a private address`), { code: "EPRIVATE" }), "");
     if (options.all) callback(null, addresses);
     else callback(null, addresses[0].address, addresses[0].family);
@@ -29,7 +28,11 @@ const DECODERS: Record<string, () => Transform> = {
 
 const NO_BODY = new Set([204, 205, 304]);
 
-export function pinnedFetch(url: URL, init: { headers?: Record<string, string>; timeout?: number } = {}) {
+export function pinnedFetch(
+  url: URL,
+  init: { headers?: Record<string, string>; timeout?: number; signal?: AbortSignal; skipDnsCheck?: boolean } = {},
+) {
+  const limit = AbortSignal.timeout(init.timeout ?? 8000);
   return new Promise<Response>((resolve, reject) => {
     const send = url.protocol === "https:" ? https.request : http.request;
     const req = send(
@@ -37,8 +40,8 @@ export function pinnedFetch(url: URL, init: { headers?: Record<string, string>; 
       {
         method: "GET",
         agent: false,
-        lookup: publicLookup as never,
-        signal: AbortSignal.timeout(init.timeout ?? 8000),
+        ...(init.skipDnsCheck ? {} : { lookup: publicLookup as never }),
+        signal: init.signal ? AbortSignal.any([init.signal, limit]) : limit,
         headers: { "accept-encoding": "gzip, deflate, br", ...init.headers },
       },
       (res) => {
