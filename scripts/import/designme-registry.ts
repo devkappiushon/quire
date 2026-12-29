@@ -10,7 +10,7 @@ function closure(start: string) {
   const seen = new Set<string>([start]);
   const queue = [start];
   while (queue.length) {
-    const at = queue.shift();
+    const at = queue.shift()!;
     if (!/\.(t|j)sx?$/.test(at)) continue;
     const text = fs.readFileSync(abs(at), "utf8");
     for (const m of text.matchAll(/(?:from|import)\s+'(\.[^']+)'/g)) {

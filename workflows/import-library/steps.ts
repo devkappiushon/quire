@@ -112,7 +112,7 @@ export function importArgs(request: ImportRequest) {
   return args.map(shell).join(" ");
 }
 
-export const importScript = (args: string) => `node scripts/import-library.ts ${args}`;
+export const importScript = (args: string) => `bun scripts/import-library.ts ${args}`;
 
 export async function readDiscovery(box: Box) {
   "use step";

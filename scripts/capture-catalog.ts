@@ -1,44 +1,22 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import type { Catalog } from "../lib/catalog/schema.ts";
+import * as BunRuntime from "@effect/platform-bun/BunRuntime";
+import * as BunServices from "@effect/platform-bun/BunServices";
+import * as Console from "effect/Console";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
+import * as Path from "effect/Path";
+import * as Schema from "effect/Schema";
+import * as Command from "effect/cli/Command";
+import * as Flag from "effect/cli/Flag";
+import type { Catalog, CatalogComponent } from "../lib/catalog/schema.ts";
+import { readJson } from "./catalog/build.ts";
+import { ROOT } from "./catalog/shared.ts";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const DATA = join(ROOT, "lib/catalog/data.json");
-const OUT = join(ROOT, "lib/catalog/captures.json");
-const FAILED = join(ROOT, "lib/catalog/no-preview.json");
-const PUBLIC = join(ROOT, "public");
+const DATA = "lib/catalog/data.json";
+const OUT = "lib/catalog/captures.json";
+const FAILED = "lib/catalog/no-preview.json";
 
-function envToken() {
-  try {
-    return readFileSync(join(ROOT, "capture/.env"), "utf8").match(/^\s*CAPTURE_TOKEN\s*=\s*["']?([^"'\r\n]+)/m)?.[1];
-  } catch {
-    return undefined;
-  }
-}
-const base = (process.env.QUIRE_CAPTURE_URL || "http://localhost:8080").replace(/\/$/, "");
-const token = process.env.QUIRE_CAPTURE_TOKEN || envToken();
-if (!token) throw new Error("Set QUIRE_CAPTURE_TOKEN, or CAPTURE_TOKEN in capture/.env");
-
-const arg = (name: string) => {
-  const i = process.argv.indexOf(`--${name}`);
-  return i > 0 ? process.argv[i + 1] : undefined;
-};
-const flag = (name: string) => process.argv.includes(`--${name}`);
-const only = arg("library");
-const limit = Number(arg("limit") ?? Infinity);
-const parallel = Number(arg("parallel") ?? 3);
-
-const read = <T>(file: string, empty: T): T => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : empty);
-const catalog: Catalog = read(DATA, { version: 1, generatedAt: "", libraries: [], components: [] });
-const shots = read<Record<string, { image?: string }>>(OUT, {});
-const failed = read<Record<string, string>>(FAILED, {});
-if (flag("retry")) for (const id of Object.keys(failed)) if (!only || id.startsWith(`${only}/`)) delete failed[id];
-
-const todo = catalog.components
-  .filter((c) => !c.preview && !shots[c.id]?.image && !failed[c.id] && (!only || c.library === only))
-  .slice(0, limit);
-console.log(`${todo.length} to capture with ${base}`);
+class CaptureFailed extends Schema.TaggedError<CaptureFailed>()("CaptureFailed", { message: Schema.String }) {}
 
 const slug = (s: string) =>
   s
@@ -47,55 +25,139 @@ const slug = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 80) || "item";
 
-async function keep(url: string, path: string) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`download ${r.status}`);
-  const file = join(PUBLIC, path);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, Buffer.from(await r.arrayBuffer()));
-  return `/${path}`;
-}
+const request = (url: string, init: RequestInit, timeout: "30 seconds" | "120 seconds") =>
+  Effect.tryPromise({
+    try: (signal) => fetch(url, { ...init, signal }),
+    catch: (cause) => new CaptureFailed({ message: cause instanceof Error ? cause.message : String(cause) }),
+  }).pipe(
+    Effect.timeoutOrElse({
+      duration: timeout,
+      orElse: () => Effect.fail(new CaptureFailed({ message: `no answer from ${url} in ${timeout}` })),
+    }),
+  );
 
-const save = () => {
-  writeFileSync(OUT, JSON.stringify(shots, null, 1));
-  writeFileSync(FAILED, JSON.stringify(failed, null, 1));
+const envToken = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* Effect.option(fs.readFileString(path.join(ROOT, "capture/.env")));
+  return Option.getOrUndefined(text)?.match(/^\s*CAPTURE_TOKEN\s*=\s*["']?([^"'\r\n]+)/m)?.[1];
+});
+
+type Options = {
+  readonly library: Option.Option<string>;
+  readonly limit: Option.Option<number>;
+  readonly parallel: number;
+  readonly retry: boolean;
 };
 
-let done = 0;
-async function worker() {
-  while (todo.length) {
-    const c = todo.shift()!;
-    const name = `previews/${slug(c.library)}/${slug(c.name)}`;
-    try {
-      const r = await fetch(`${base}/capture`, {
+const captureAll = Effect.fnUntraced(function* (o: Options) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const base = (process.env.QUIRE_CAPTURE_URL || "http://localhost:8080").replace(/\/$/, "");
+  const token = process.env.QUIRE_CAPTURE_TOKEN || (yield* envToken);
+  if (!token) return yield* new CaptureFailed({ message: "Set QUIRE_CAPTURE_TOKEN, or CAPTURE_TOKEN in capture/.env" });
+
+  const catalog = yield* readJson<Catalog>(DATA, { version: 1, generatedAt: "", libraries: [], components: [] });
+  const shots = yield* readJson<Record<string, { image?: string }>>(OUT, {});
+  const failed = yield* readJson<Record<string, string>>(FAILED, {});
+  const only = Option.getOrUndefined(o.library);
+  if (o.retry) for (const id of Object.keys(failed)) if (!only || id.startsWith(`${only}/`)) delete failed[id];
+
+  const todo = catalog.components
+    .filter((c) => !c.preview && !shots[c.id]?.image && !failed[c.id] && (!only || c.library === only))
+    .slice(
+      0,
+      Option.getOrElse(o.limit, () => Infinity),
+    );
+  yield* Console.log(`${todo.length} to capture with ${base}`);
+
+  const save = Effect.suspend(() =>
+    Effect.all([
+      fs.writeFileString(path.join(ROOT, OUT), JSON.stringify(shots, null, 1)),
+      fs.writeFileString(path.join(ROOT, FAILED), JSON.stringify(failed, null, 1)),
+    ]),
+  );
+
+  const captureOne = Effect.fnUntraced(function* (c: CatalogComponent) {
+    const name = `previews/${slug(c.library)}/${slug(c.name)}.webp`;
+    const r = yield* request(
+      `${base}/capture`,
+      {
         method: "POST",
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
         body: JSON.stringify({ url: c.docs, width: 800 }),
-        signal: AbortSignal.timeout(120_000),
-      });
-      const body = await r.json().catch(() => ({}));
-      if (!r.ok || !body.image) throw new Error(body.error || `capture ${r.status}`);
-      shots[c.id] = { image: await keep(body.image, `${name}.webp`) };
-    } catch (e) {
-      failed[c.id] = (e as Error).message.slice(0, 160);
-      console.warn(`${c.id}: ${failed[c.id]}`);
-    }
-    if (++done % 10 === 0) {
-      save();
-      console.log(`${done} done`);
-    }
+      },
+      "120 seconds",
+    );
+    const body: { image?: string; error?: string } = yield* Effect.promise(() => r.json().catch(() => ({})));
+    if (!r.ok || !body.image) return yield* new CaptureFailed({ message: body.error || `capture ${r.status}` });
+    const image = yield* request(body.image, {}, "30 seconds");
+    if (!image.ok) return yield* new CaptureFailed({ message: `download ${image.status}` });
+    const bytes = new Uint8Array(yield* Effect.promise(() => image.arrayBuffer()));
+    const file = path.join(ROOT, "public", name);
+    yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+    yield* fs.writeFile(file, bytes);
+    return `/${name}`;
+  });
+
+  let done = 0;
+  yield* Effect.forEach(
+    todo,
+    (c) =>
+      captureOne(c).pipe(
+        Effect.matchEffect({
+          onSuccess: (image) =>
+            Effect.sync(() => {
+              shots[c.id] = { image };
+            }),
+          onFailure: (error) => {
+            failed[c.id] = error.message.slice(0, 160);
+            return Console.warn(`${c.id}: ${failed[c.id]}`);
+          },
+        }),
+        Effect.andThen(
+          Effect.suspend(() => (++done % 10 === 0 ? Effect.andThen(save, Console.log(`${done} done`)) : Effect.void)),
+        ),
+      ),
+    { concurrency: o.parallel, discard: true },
+  );
+  yield* save;
+
+  for (const c of catalog.components) {
+    const s = shots[c.id];
+    if (s?.image && !c.preview) c.preview = s.image;
   }
-}
-await Promise.all(Array.from({ length: parallel }, worker));
-save();
+  yield* fs.writeFileString(path.join(ROOT, DATA), JSON.stringify(catalog));
+  const missing = catalog.components.filter((c) => !c.preview).length;
+  yield* Console.log(
+    `${Object.keys(shots).length} captures saved. ${Object.keys(failed).length} failed (${FAILED}). ${missing} components still without a preview.`,
+  );
+});
 
-for (const c of catalog.components) {
-  const s = shots[c.id];
-  if (s?.image && !c.preview) c.preview = s.image;
-}
-writeFileSync(DATA, JSON.stringify(catalog));
-
-const missing = catalog.components.filter((c) => !c.preview).length;
-console.log(
-  `${Object.keys(shots).length} captures saved. ${Object.keys(failed).length} failed (lib/catalog/no-preview.json). ${missing} components still without a preview.`,
+const command = Command.make(
+  "capture-catalog",
+  {
+    library: Flag.String("library").pipe(Flag.withDescription("Capture only this library"), Flag.optional),
+    limit: Flag.Int("limit").pipe(Flag.withDescription("Capture at most this many components"), Flag.optional),
+    parallel: Flag.Int("parallel").pipe(Flag.withDescription("Captures at the same time"), Flag.withDefault(3)),
+    retry: Flag.Boolean("retry").pipe(
+      Flag.withDescription("Try again the components that failed before"),
+      Flag.withDefault(false),
+    ),
+  },
+  (o) =>
+    captureAll(o).pipe(
+      Effect.catchTag("CaptureFailed", (e) =>
+        Effect.andThen(
+          Console.error(e.message),
+          Effect.sync(() => {
+            process.exitCode = 1;
+          }),
+        ),
+      ),
+    ),
+).pipe(
+  Command.withDescription("Captures a preview for each catalog component that has none, with the capture service"),
 );
+
+Command.run(command, { version: "1" }).pipe(Effect.provide(BunServices.layer), BunRuntime.runMain);

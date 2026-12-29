@@ -22,7 +22,7 @@ const RESTRICTED: [string, RegExp][] = [
   ],
 ];
 
-export const licenseFiles = (files: string[]) =>
+export const licenseFiles = (files: readonly string[]) =>
   files.filter((f) => !f.includes("/") && LICENSE_FILE.test(f)).sort((a, b) => a.length - b.length);
 
 export function judgeLicense(text: string | undefined, file?: string, declared?: string): LicenseVerdict {

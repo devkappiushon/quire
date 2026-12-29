@@ -1,4 +1,5 @@
-import { Schema, type Types } from "effect";
+import * as Schema from "effect/Schema";
+import type * as Types from "effect/Types";
 
 const optional = Schema.optionalKey;
 const Strings = Schema.Array(Schema.String);

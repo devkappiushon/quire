@@ -545,29 +545,50 @@ GitHub at `HEAD`:
 
 ## Curated catalog sources
 
-`scripts/catalog/sources.ts` lists the libraries. Each source has a kind:
+`scripts/catalog/sources.ts` lists the libraries: the curated ones in the file and the imported ones in
+`scripts/catalog/imported.json`. Each one is a shadcn `registry.json`, read from the library's GitHub repo or from a
+snapshot in `scripts/catalog/registries/`.
 
-| Kind | Where the component list comes from |
-| --- | --- |
-| `registry` | a shadcn `registry.json` in the site's GitHub repo |
-| `mdx` | docs pages in the repo, one `.mdx` per component, title and description in front matter |
-| `pages` | a docs folder in the repo, one page per component, name only |
-| `manual` | `scripts/catalog/manual.json`, for sites with no public repo |
+`bun scripts/build-catalog.ts [id ...]` reads each repo with a blobless clone in `.cache/catalog`, so it needs no API
+token. Given ids, it builds only those libraries and keeps the others as the last `data.json` has them. Previews
+from the Quire stage win over a library's own media; captures fill in where there is none. `dedupe.ts` keeps one
+card per component when a library publishes copies (Animate UI ships styled and primitive versions for Radix, Base
+UI and Headless UI).
 
-`build-catalog.ts` reads each repo with a blobless clone, so it needs no API token. Previews from the Quire
-stage win over a library's own media; captures fill in where there is none. `dedupe.ts` keeps one card per
-component when a library publishes copies (Animate UI ships styled and primitive versions for Radix, Base UI
-and Headless UI).
+### The scripts in Effect
+
+- The catalog build, the import and the capture (`capture-catalog.ts`) are Effect programs that Bun runs.
+  `effect/cli` reads their flags and writes `--help`, and `@effect/platform-bun` gives them the file system and
+  child processes. `scripts/tsconfig.json` type-checks them in `bun run typecheck` and `bun run check:effect`.
+- The registry converters in `scripts/import/` stay plain functions and plain scripts. Each one runs once per
+  library, by hand, and `stage/install.mjs`, which runs on Node, imports `scripts/import/safe.ts`.
+- `Git` (`scripts/catalog/git.ts`) runs git through the child process service and keeps each checkout in a
+  `Cache`, so a repository is cloned, listed and read once per run, even when two steps ask for it at the same
+  time.
+- The build reads six libraries at a time. A library that fails is logged with its first error line and left out
+  of the new `data.json`; the others go on. With the clones cached, a full build takes about 0.45 s (1.2 s on
+  Node before); without them, about 1.1 s (about 5 s before). The output is the same file.
+- The scripts import each Effect module by its path (`effect/Effect`, `@effect/platform-bun/BunServices`), not
+  from a package index. Bun runs them without a bundler, so an index evaluates every module it re-exports. With
+  the indexes a script took about 260 ms to start; with the paths, about 170 ms (the scripts took about 15 ms
+  before Effect).
+  Most of what is left is `effect/cli`, which loads `Schema` and `Config`. A build or an import that does any
+  work more than pays that back; an import that stops in `discover` takes about 0.15 s longer than before.
+- The import runs the catalog step in its own process and reads `imported.json` from disk, so the source that
+  `discover` has just written is in the build.
+- Each child process of the import runs in its own process group. When the import stops, on an error or on
+  Ctrl+C, the group gets SIGTERM, so the stage server and the capture stop with it.
 
 ## Importing a library
 
 `bun run import <site> [--repo owner/name]` brings a shadcn-registry library into the catalog with the same
-previews as the curated ones. It runs six steps, and `--from` and `--until` run part of them:
+previews as the curated ones. It runs six steps, and `--from` and `--until` run part of them. `bun run import --help`
+lists every flag.
 
 | Step | What it does | Stops when |
 | --- | --- | --- |
 | `discover` | Finds the library in the shadcn directory, its GitHub repo (from the site, or `--repo`), its license and its `registry.json`. Writes the source to `scripts/catalog/imported.json` and the stage settings to `stage/libs.json`. | The license is not MIT, Apache-2.0, BSD, ISC, 0BSD or Unlicense, or it adds the Commons Clause, non-commercial or no-redistribution terms. No registry lists components. |
-| `catalog` | `build-catalog.ts <id>`. | |
+| `catalog` | Builds the catalog for that library, as `build-catalog.ts <id>` does. | |
 | `stage` | `stage/setup.sh` and `stage/build.sh`. | The Vite build fails. |
 | `record` | Serves the stage and runs `capture.mjs`, which records the still and the live frame. | |
 | `publish` | `stage/publish.mjs`. | |
@@ -589,8 +610,7 @@ that file and the sources from the repository, so the cloud and CI never need to
 the repository (`registry/...`), the file is looked up at its `target` (`components/...`). `--docs` takes `{kind}`,
 which becomes `blocks` for `registry:block` items and `components` for the rest. `--full-titles` builds the title
 from the name when the registry gives a one-word title that only makes sense inside a group ("Pill" for
-`navbar-pill`). Pass it last, after the site or scope. To refresh the snapshot, fetch the file again and rerun the
-import.
+`navbar-pill`). To refresh the snapshot, fetch the file again and rerun the import.
 
 The stage template accepts `forwardRef` and `memo` exports as the component to render, not only functions.
 A library without demo items gets its demos from `stage/custom/<id>/<name>.tsx`, which win over registry demos.
