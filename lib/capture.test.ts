@@ -1,47 +1,72 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { assert, describe, it } from "@effect/vitest";
+import { ConfigProvider, Effect, Exit, Layer, Option } from "effect";
+import { Headers, HttpBody, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import { Capture } from "@/lib/capture";
+import { ServerConfig } from "@/lib/effect/serverConfig";
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-  vi.resetModules();
-});
+const SERVICE = { QUIRE_CAPTURE_URL: "https://c.dev/", QUIRE_CAPTURE_TOKEN: "t" };
 
-const load = async (env: Record<string, string>) => {
-  for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
-  return import("@/lib/capture");
+const setup = (userAdds: boolean, env: Record<string, string>, answer: () => Response) => {
+  const sent: HttpClientRequest.HttpClientRequest[] = [];
+  const http = Layer.succeed(
+    HttpClient.HttpClient,
+    HttpClient.make((request) =>
+      Effect.sync(() => {
+        sent.push(request);
+        return HttpClientResponse.fromWeb(request, answer());
+      }),
+    ),
+  );
+  const config = ServerConfig.layer.pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))));
+  const layer = Capture.layerFor(userAdds).pipe(Layer.provide(Layer.mergeAll(config, http)));
+  return { sent, layer };
 };
 
-describe("capture", () => {
-  it("is off while adding by link is off, even with a capture service", async () => {
-    const { capture, captureEnabled } = await load({ QUIRE_CAPTURE_URL: "https://c.dev", QUIRE_CAPTURE_TOKEN: "t" });
-    expect(captureEnabled()).toBe(false);
-    expect(await capture("https://x.dev")).toBeNull();
+const bodyText = (request: HttpClientRequest.HttpClientRequest) =>
+  request.body instanceof HttpBody.Uint8Array ? new TextDecoder().decode(request.body.body) : "";
+
+describe("Capture", () => {
+  it.effect("is off while adding by link is off, even with a capture service", () => {
+    const { sent, layer } = setup(false, SERVICE, () => Response.json({ image: "i.webp" }));
+    return Effect.gen(function* () {
+      const capture = yield* Capture;
+      assert.isFalse(capture.enabled);
+      const exit = yield* Effect.exit(capture.shoot("https://x.dev"));
+      assert.isTrue(Exit.isFailure(exit));
+      assert.strictEqual(sent.length, 0);
+    }).pipe(Effect.provide(layer));
   });
 
-  it("posts the link with the token when it is on", async () => {
-    const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ image: "i.webp" }) }));
-    vi.stubGlobal("fetch", fetch);
-    const { capture } = await load({
-      NEXT_PUBLIC_QUIRE_USER_ADDS: "1",
-      QUIRE_CAPTURE_URL: "https://c.dev/",
-      QUIRE_CAPTURE_TOKEN: "t",
-    });
-    expect(await capture("https://x.dev")).toEqual({ image: "i.webp" });
-    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://c.dev/capture");
-    expect(JSON.parse(init.body as string)).toEqual({ url: "https://x.dev" });
+  it.effect("is off without a token", () => {
+    const { layer } = setup(true, { QUIRE_CAPTURE_URL: "https://c.dev" }, () => Response.json({}));
+    return Effect.gen(function* () {
+      assert.isFalse((yield* Capture).enabled);
+    }).pipe(Effect.provide(layer));
   });
 
-  it("answers null when the service fails", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Promise.reject(new Error("down"))),
-    );
-    const { capture } = await load({
-      NEXT_PUBLIC_QUIRE_USER_ADDS: "1",
-      QUIRE_CAPTURE_URL: "https://c.dev",
-      QUIRE_CAPTURE_TOKEN: "t",
-    });
-    expect(await capture("https://x.dev")).toBeNull();
+  it.effect("posts the link with the token when it is on", () => {
+    const { sent, layer } = setup(true, SERVICE, () => Response.json({ image: "i.webp" }));
+    return Effect.gen(function* () {
+      const capture = yield* Capture;
+      assert.isTrue(capture.enabled);
+      assert.deepStrictEqual(yield* capture.shoot("https://x.dev"), { image: "i.webp" });
+      const [request] = sent;
+      assert.strictEqual(request.url, "https://c.dev/capture");
+      assert.strictEqual(request.method, "POST");
+      assert.deepStrictEqual(Headers.get(request.headers, "authorization"), Option.some("Bearer t"));
+      assert.deepStrictEqual(JSON.parse(bodyText(request)), { url: "https://x.dev" });
+    }).pipe(Effect.provide(layer));
   });
+
+  it.effect("fails when the service answers an error or an unknown shape", () =>
+    Effect.gen(function* () {
+      for (const answer of [() => new Response("down", { status: 503 }), () => Response.json({ img: 1 })]) {
+        const { layer } = setup(true, SERVICE, answer);
+        const error = yield* Effect.gen(function* () {
+          return yield* Effect.flip((yield* Capture).shoot("https://x.dev"));
+        }).pipe(Effect.provide(layer));
+        assert.strictEqual(error._tag, "CaptureFailed");
+      }
+    }),
+  );
 });

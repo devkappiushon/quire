@@ -48,6 +48,9 @@ jobs:
       - name: Type check
         run: bun run typecheck
 
+      - name: Effect diagnostics
+        run: bun run check:effect
+
       - name: Unit tests with coverage
         run: bun run test:coverage
 

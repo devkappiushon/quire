@@ -23,6 +23,8 @@ cut.
 
 ### Changed
 
+- The server starts its move to Effect 4. The status, capture and client error routes run on one Effect runtime,
+  the server's environment is read and checked in one place, and production logs are one JSON line per entry.
 - Bun replaces npm as the package manager and script runner. `bun.lock` replaces `package-lock.json`, CI installs
   with `bun install --frozen-lockfile`, and the site still runs on Node 24 in production.
 - The MCP server follows the Anthropic MCP best-practice skills. Tools are named `quire_*` (the old names still

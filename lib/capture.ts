@@ -1,20 +1,47 @@
 import "server-only";
+import { Context, Effect, Layer, Option, Schema } from "effect";
+import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { USER_ADDS } from "@/lib/features";
+import { ServerConfig } from "@/lib/effect/serverConfig";
 
-export const captureEnabled = () =>
-  USER_ADDS && Boolean(process.env.QUIRE_CAPTURE_URL && process.env.QUIRE_CAPTURE_TOKEN);
+export const Captured = Schema.Struct({ image: Schema.String });
 
-export async function capture(url: string): Promise<{ image?: string } | null> {
-  if (!captureEnabled()) return null;
-  try {
-    const r = await fetch(`${process.env.QUIRE_CAPTURE_URL!.replace(/\/$/, "")}/capture`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${process.env.QUIRE_CAPTURE_TOKEN}`, "content-type": "application/json" },
-      body: JSON.stringify({ url }),
-      signal: AbortSignal.timeout(60_000),
-    });
-    return r.ok ? await r.json() : null;
-  } catch {
-    return null;
+export class CaptureOff extends Schema.TaggedError<CaptureOff>()("CaptureOff", {}) {}
+
+export class CaptureFailed extends Schema.TaggedError<CaptureFailed>()("CaptureFailed", {
+  cause: Schema.Defect(),
+}) {}
+
+export class Capture extends Context.Service<
+  Capture,
+  {
+    readonly enabled: boolean;
+    shoot(url: string): Effect.Effect<typeof Captured.Type, CaptureOff | CaptureFailed>;
   }
+>()("quire/lib/capture/Capture") {
+  static readonly layerFor = (userAdds: boolean) =>
+    Layer.effect(
+      Capture,
+      Effect.gen(function* () {
+        const config = yield* ServerConfig;
+        const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
+        const service = userAdds ? config.capture : Option.none();
+
+        const shoot = Effect.fn("Capture.shoot")(function* (url: string) {
+          if (Option.isNone(service)) return yield* new CaptureOff();
+          return yield* HttpClientRequest.post(`${service.value.url.replace(/\/$/, "")}/capture`).pipe(
+            HttpClientRequest.bearerToken(service.value.token),
+            HttpClientRequest.bodyJsonUnsafe({ url }),
+            client.execute,
+            Effect.flatMap(HttpClientResponse.schemaBodyJson(Captured)),
+            Effect.timeout("60 seconds"),
+            Effect.mapError((cause) => new CaptureFailed({ cause })),
+          );
+        });
+
+        return Capture.of({ enabled: Option.isSome(service), shoot });
+      }),
+    );
+
+  static readonly layer = Capture.layerFor(USER_ADDS);
 }

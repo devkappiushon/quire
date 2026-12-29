@@ -249,6 +249,45 @@ of the first part `uiSdkParts` in `lib/engine.ts` finds. A type id that was rena
 saved bookmarks, `/app/types/<old>` and the MCP `type` argument all resolve to the new id, and
 `next.config.ts` redirects the old type page. `modal` became `dialog` this way.
 
+## Effect on the server
+
+Quire's server code moves to [Effect](https://effect.website) 4 one step at a time. Code that has moved follows
+these rules; code that has not (`lib/net.ts`, `lib/rateLimit.ts`, `lib/security.ts`, the MCP, the import) is still
+called from Effect routes as plain functions until its step.
+
+- Behaviour lives in services: a `Context.Service` class with a static `layer`. A service gets what it needs from
+  other services (`yield* ServerConfig`, `yield* HttpClient.HttpClient`), never from `process.env` or the global
+  `fetch`, so a test swaps a dependency by giving another layer.
+- `lib/effect/serverConfig.ts` is the one place that reads the server's environment, through `Config`. Effect's env
+  provider counts an empty value as absent, secrets come out `Redacted`, and no variable can make the layer fail, so
+  a bad value never takes every route down. `NEXT_PUBLIC_*` flags stay in `lib/features.ts`, because Next.js inlines
+  them at build time; a layer that depends on one takes it as an argument (`Capture.layerFor(userAdds)`), and its
+  `layer` passes the built value.
+- `lib/effect/runtime.ts` is the composition root. `ServerLayer` merges every service with `FetchHttpClient` and
+  the logger, and one `ManagedRuntime` (`serverRuntime`) serves every route. A new service joins `ServerLayer`
+  there.
+- A route handler stays a plain `export async function`, because Next.js reads it, and runs its body with
+  `runRoute(name, effect)`. `runRoute` turns any failure or defect the body did not handle into a logged
+  `500 {"error":"internal"}`. It adds no tracing span: with no exporter configured, a span per request only costs
+  time. Expected failures are typed errors
+  (`Schema.TaggedError`) that the route turns into its own status first, as `/api/capture` does with a 502.
+- The logger writes one JSON line per entry in production, with errors on stderr so Vercel marks them as errors,
+  and readable lines in development.
+- Read a service with `yield* Service` inside `Effect.gen`, not `Service.use(...)`: ESLint's React hooks rule
+  reads any `.use` call as a hook.
+- Tests use `@effect/vitest`. `it.effect` swaps in a `TestConsole` and a `TestClock`, so a test reads logs with
+  `TestConsole`, not a spy on `console`. A fake `HttpClient` is a layer made with `HttpClient.make`.
+- `bun run check:effect` runs the Effect language service diagnostics (floating effects, missing services or
+  errors, Effect 3 APIs) over the project, and CI runs it after the type check. Editors get the same diagnostics
+  through the plugin in `tsconfig.json` when they use the workspace TypeScript.
+- Cost, measured on 2026-12-29 against `main` with `next start`: a warm request is as fast as before (within
+  noise), and the browser bundle is byte for byte the same, because Effect is server only. The first request a new
+  server instance serves takes about 30 ms longer, because Turbopack loads about 390 KB of Effect code (Schema and
+  `effect/http` pull in most of it) as some 170 modules. Keep Effect out of client code unless a measurement shows
+  it pays for itself.
+- `effect/http` is marked unstable in Effect 4, so its API may change in a minor release. `effect` and
+  `@effect/vitest` are pinned to one exact version and move together.
+
 ## The MCP and the network
 
 - `/api/mcp` is a Model Context Protocol server over Streamable HTTP, written without an SDK. It answers
