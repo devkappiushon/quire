@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { withWorkflow } from "workflow/next";
 import { OTHER, TYPES } from "./lib/types";
+import { SITE_URL } from "./lib/seo";
+import { STAGE_HOST, STAGE_IS_LOCAL, STAGE_ORIGIN, stageSandbox } from "./lib/stage";
 
 const isDev = process.env.NODE_ENV !== "production";
 const catalogVersion = createHash("sha256")
@@ -21,7 +23,7 @@ const contentSecurityPolicy = [
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
   `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-  "frame-src 'self'",
+  `frame-src 'self'${STAGE_ORIGIN ? ` ${STAGE_ORIGIN}` : ""}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -31,10 +33,12 @@ const contentSecurityPolicy = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
-const stagePolicy = [
-  "sandbox allow-scripts allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox",
-  "frame-ancestors 'self'",
-].join("; ");
+const stagePolicy = (ownOrigin: boolean) =>
+  [
+    `sandbox ${stageSandbox(ownOrigin)}`,
+    `frame-ancestors 'self'${ownOrigin ? ` ${SITE_URL}${STAGE_IS_LOCAL ? " http://localhost:* https://localhost:*" : ""}` : ""}`,
+  ].join("; ");
+const onStageHost = STAGE_HOST ? [{ type: "host" as const, value: STAGE_HOST }] : [];
 
 const everywhere = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -57,6 +61,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       { source: "/app/all-libraries/:site/:type", destination: "/app/all-libraries/:site?type=:type", permanent: true },
+      ...(STAGE_HOST
+        ? [{ source: "/:path((?!stage/).*)", has: onStageHost, destination: `${SITE_URL}/:path`, permanent: false }]
+        : []),
     ];
   },
   async rewrites() {
@@ -83,11 +90,29 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/stage/:path*",
+        ...(STAGE_HOST ? { missing: onStageHost } : {}),
         headers: [
-          { key: "Content-Security-Policy", value: stagePolicy },
+          { key: "Content-Security-Policy", value: stagePolicy(false) },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Access-Control-Allow-Origin", value: "*" },
         ],
+      },
+      ...(STAGE_HOST
+        ? [
+            {
+              source: "/stage/:path*",
+              has: onStageHost,
+              headers: [
+                { key: "Content-Security-Policy", value: stagePolicy(true) },
+                { key: "Origin-Agent-Cluster", value: "?1" },
+                { key: "Access-Control-Allow-Origin", value: "*" },
+              ],
+            },
+          ]
+        : []),
+      {
+        source: "/stage/:lib/assets/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },

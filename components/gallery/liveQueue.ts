@@ -1,14 +1,17 @@
-export type LiveTicket = { free: () => void; hurry: () => void };
+export type LiveTicket = { free: () => void; hurry: () => void; wanted: () => void; isWanted: () => boolean };
 
 export function liveQueue(limit: number, defer: (run: () => void) => void = (run) => run()) {
-  type Slot = { start: () => void; urgent: boolean; granted: boolean; done: boolean };
+  type Slot = { start: () => void; urgent: boolean; wanted: boolean; granted: boolean; done: boolean };
   const waiting: Slot[] = [];
   const running = new Set<Slot>();
   let held = false;
   let deferred = false;
   const urgentPending = () => waiting.some((s) => s.urgent) || [...running].some((s) => s.urgent);
   const next = () => {
-    if (held || running.size >= limit) return undefined;
+    if (held) return undefined;
+    const wanted = waiting.find((s) => s.wanted);
+    if (wanted && running.size <= limit) return wanted;
+    if (running.size >= limit || [...running].some((s) => s.wanted)) return undefined;
     const urgent = waiting.find((s) => s.urgent);
     if (urgent) return urgent;
     if (running.size >= limit - 1 || urgentPending()) return undefined;
@@ -31,7 +34,7 @@ export function liveQueue(limit: number, defer: (run: () => void) => void = (run
   };
   return {
     request(start: () => void, urgent = true): LiveTicket {
-      const slot: Slot = { start, urgent, granted: false, done: false };
+      const slot: Slot = { start, urgent, wanted: false, granted: false, done: false };
       waiting.push(slot);
       pump();
       return {
@@ -47,6 +50,12 @@ export function liveQueue(limit: number, defer: (run: () => void) => void = (run
           slot.urgent = true;
           pump();
         },
+        wanted: () => {
+          if (slot.done || slot.granted || slot.wanted) return;
+          slot.wanted = slot.urgent = true;
+          pump();
+        },
+        isWanted: () => slot.wanted,
       };
     },
     hold(on: boolean) {

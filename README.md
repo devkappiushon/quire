@@ -56,6 +56,7 @@ optional:
 | `QUIRE_PREVIEWS_URL`, `BLOB_READ_WRITE_TOKEN` | Card previews served from Vercel Blob |
 | `QUIRE_CAPTURE_URL`, `QUIRE_CAPTURE_TOKEN` | The optional capture service in `capture/` |
 | `QUIRE_ADMIN_TOKEN`, `QUIRE_GITHUB_*` | Importing a library on the server |
+| `NEXT_PUBLIC_STAGE_ORIGIN` | Live demos served from their own origin, so the browser can cache them |
 
 ## Contribute
 

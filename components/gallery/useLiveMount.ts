@@ -13,6 +13,7 @@ import { liveCache, liveQueue, type LiveTicket } from "@/components/gallery/live
 
 const LOADING = 3;
 const GIVE_UP = 6000;
+const WANTED_ALONE = 1000;
 const nextFrame = (run: () => void) => requestAnimationFrame(() => setTimeout(run, 0));
 const queue = liveQueue(LOADING, (run) => (typeof requestAnimationFrame === "function" ? nextFrame(run) : run()));
 const parked = liveCache(parkLimit, isScrolling);
@@ -41,6 +42,7 @@ export function useLiveMount(enabled: boolean) {
   const out = near && granted && !kept && !ahead;
   const ticket = useRef<LiveTicket>(undefined);
   const urgent = useEffectEvent(() => seen);
+  const pointed = useEffectEvent(() => Boolean(el?.matches(":hover, :focus-within")));
 
   useEffect(() => (el && enabled ? watchZone(el, aheadMargin(), setAhead) : undefined), [el, enabled]);
   useEffect(() => (el && enabled ? watchZone(el, KEEP_MARGIN, setKept) : undefined), [el, enabled]);
@@ -57,6 +59,7 @@ export function useLiveMount(enabled: boolean) {
       timer = setTimeout(() => t.free(), GIVE_UP);
     }, urgent());
     ticket.current = t;
+    if (pointed()) t.wanted();
     return () => {
       clearTimeout(timer);
       t.free();
@@ -67,7 +70,25 @@ export function useLiveMount(enabled: boolean) {
   useEffect(() => {
     if (seen) ticket.current?.hurry();
   }, [seen, near]);
+  useEffect(() => {
+    if (!el || !enabled) return;
+    const want = (e: Event) => {
+      if (e instanceof PointerEvent && e.pointerType === "touch") return;
+      ticket.current?.wanted();
+    };
+    el.addEventListener("pointerenter", want);
+    el.addEventListener("focusin", want);
+    return () => {
+      el.removeEventListener("pointerenter", want);
+      el.removeEventListener("focusin", want);
+    };
+  }, [el, enabled]);
 
   const free = () => ticket.current?.free();
-  return { parked: out, on: enabled && near && granted, attach: setEl, ready: free, loaded: free };
+  const loaded = () => {
+    const t = ticket.current;
+    if (t?.isWanted()) setTimeout(t.free, WANTED_ALONE);
+    else t?.free();
+  };
+  return { parked: out, on: enabled && near && granted, attach: setEl, ready: free, loaded };
 }

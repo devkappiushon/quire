@@ -8,8 +8,9 @@ import { useCaptureAvailable } from "@/lib/useCatalog";
 import { typeById } from "@/lib/types";
 import { variantQuery } from "@/components/gallery/variants";
 import type { Picked } from "@/components/gallery/types";
+import { STAGE_ORIGIN, stageFrame } from "@/lib/stage";
 
-const fromStage = (origin: string) => origin === "null" || origin === location.origin;
+const stage = () => stageFrame(STAGE_ORIGIN, typeof location === "undefined" ? "" : location.origin);
 
 export function Preview({ item, site, large }: { item: GalleryItem; site: string; large?: boolean }) {
   return <PreviewImage key={item.preview} item={item} site={site} large={large} image={item.preview} />;
@@ -117,6 +118,7 @@ function LiveFrame({
   const [scale, setScale] = useState(0);
   const [ready, setReady] = useState(false);
   const [x, y, w, h] = frame;
+  const { src: stageSrc, sandbox } = stage();
   const announceReady = useEffectEvent(() => onReady?.());
   const announceEscape = useEffectEvent(() => onEscape?.());
 
@@ -129,8 +131,9 @@ function LiveFrame({
     return () => ro.disconnect();
   }, [w]);
   useEffect(() => {
+    const { trusts } = stage();
     const on = (e: MessageEvent) => {
-      if (!fromStage(e.origin) || e.source !== win.current?.contentWindow || e.data?.source !== "quire-stage") return;
+      if (!trusts(e.origin) || e.source !== win.current?.contentWindow || e.data?.source !== "quire-stage") return;
       if (e.data.event === "ready") {
         setReady(true);
         announceReady();
@@ -150,11 +153,11 @@ function LiveFrame({
         <div className="absolute top-1/2 left-0 -translate-y-1/2" style={{ width: w * scale, height: h * scale }}>
           <iframe
             ref={win}
-            src={src}
+            src={stageSrc(src)}
             title={`${title}, live demo`}
             onLoad={onLoad}
             allow="clipboard-write"
-            sandbox="allow-scripts allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox"
+            sandbox={sandbox}
             className={`absolute top-0 left-0 origin-top-left border-0 ${parked ? "hidden" : ""}`}
             style={{ width: view[0], height: view[1], transform: `scale(${scale}) translate(${-x}px, ${-y}px)` }}
           />
