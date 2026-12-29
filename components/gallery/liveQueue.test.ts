@@ -77,6 +77,40 @@ describe("liveQueue", () => {
     busy.free();
   });
 
+  it("starts the card under the pointer before every other card, in one slot over the limit", () => {
+    const q = liveQueue(2);
+    const busy = [q.request(() => {}), q.request(() => {})];
+    const screen = vi.fn();
+    q.request(screen);
+    const hovered = vi.fn();
+    q.request(hovered).wanted();
+    expect(hovered).toHaveBeenCalledOnce();
+    expect(screen).not.toHaveBeenCalled();
+    expect(q.busy).toBe(3);
+    const another = vi.fn();
+    q.request(another).wanted();
+    expect(another).not.toHaveBeenCalled();
+    busy[0].free();
+    expect(another).toHaveBeenCalledOnce();
+    expect(screen).not.toHaveBeenCalled();
+    busy[1].free();
+    expect(screen).not.toHaveBeenCalled();
+    expect(q.busy).toBe(2);
+  });
+
+  it("ignores a wish for a card that already started or was freed", () => {
+    const q = liveQueue(1);
+    const started = q.request(() => {});
+    started.wanted();
+    expect(q.busy).toBe(1);
+    const gone = vi.fn();
+    const ticket = q.request(gone);
+    ticket.free();
+    ticket.wanted();
+    expect(gone).not.toHaveBeenCalled();
+    expect(q.waiting).toBe(0);
+  });
+
   it("starts nothing while held and resumes when released", () => {
     const q = liveQueue(2);
     q.hold(true);
