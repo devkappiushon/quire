@@ -79,7 +79,12 @@ export function Gallery({
   onLibrary?: (key: string | null) => void;
 }) {
   const active = useMemo(() => resolveFilter(filter, facets, filterMode), [filter, facets, filterMode]);
-  const shownKey = useDeferredValue(JSON.stringify(active));
+  const activeKey = JSON.stringify(active);
+  const [list, setList] = useState({ listKey, facets, id: 0 });
+  const listId = list.listKey === listKey && list.facets === facets ? list.id : list.id + 1;
+  if (listId !== list.id) setList({ listKey, facets, id: listId });
+  const lagging = useDeferredValue(`${listId} ${activeKey}`);
+  const shownKey = lagging.startsWith(`${listId} `) ? lagging.slice(`${listId} `.length) : activeKey;
   const shownFilter = useMemo<Filter>(() => JSON.parse(shownKey), [shownKey]);
   const filtered = useMemo(() => applyFilter(items, shownFilter), [items, shownFilter]);
   const [shown, setShown] = useState(PAGE);

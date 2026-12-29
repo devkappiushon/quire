@@ -223,6 +223,12 @@ them quick:
   the sidebar, the filter bar and the field first, and the grid follows in a render React can interrupt. A star
   and a view change stay urgent: the star's icon is the answer to the click, and a view must not show its title
   over another view's cards.
+- The deferred filter holds only while the list stays the same. `Gallery` numbers the list by its view, search and
+  facets, and uses the new filter at once when that number changes. The catalog arrives after the first render, and
+  its facets turn the empty filter into the default family. With the old filter deferred, a library page painted
+  every family's cards for a frame and then dropped most of them: a layout shift of 0.17 on
+  `/app/all-libraries/magicui` in Lighthouse. An end-to-end test checks that a library page inserts only cards of
+  its filter while it loads.
 - A star makes new item objects, so `useGalleryData` rebuilds `facets` (each item's type and triggers) and
   `libraryOptions` from a sorted text key. The filter bar and the type tree get the same arrays when a star
   changes nothing they show. Cards are `memo` and take callbacks that receive the item, so a star renders only the
