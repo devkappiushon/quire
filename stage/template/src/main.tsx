@@ -48,8 +48,7 @@ class Boundary extends Component<{ children: any }, { err?: string }> {
     );
   }
 }
-const tell = (event: string) =>
-  parent !== window && parent.postMessage({ source: "quire-stage", event }, "*");
+const tell = (event: string) => parent !== window && parent.postMessage({ source: "quire-stage", event }, "*");
 function Ready() {
   useEffect(() => {
     requestAnimationFrame(() => {

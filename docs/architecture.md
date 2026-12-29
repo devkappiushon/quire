@@ -357,8 +357,8 @@ called from Effect routes as plain functions until its step.
   origin `null`, so `Preview.tsx` accepts that origin and trusts the message only because it comes from its own
   frame.
 - An opaque origin has a price: Chrome caches nothing a document in an opaque origin loads (its network
-  partition key is one-off), so every frame downloaded its library's whole stage bundle again, about 170 KB per
-  card on `/app/all-libraries`, 2.1 MB for the first screen and the same again on every visit. With
+  partition key is one-off), so every frame downloaded its library's whole stage bundle again, about 140 KB per
+  frame on `/app/all-libraries`, 2.1 MB for the first screen and the same again on every visit. With
   `NEXT_PUBLIC_STAGE_ORIGIN` set (`lib/stage.ts`), frames load the stage from that origin instead, with
   `allow-same-origin` in both sandboxes. The demo still cannot reach the app, because the stage origin is not the
   app's: the browser keeps its storage, its DOM and its process apart, and `stageFrame` never adds
