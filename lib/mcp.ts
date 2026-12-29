@@ -1,6 +1,6 @@
 import "server-only";
 import { catalog } from "./catalog";
-import { MOTION_GUIDANCE, TOOL_LIST, isSourceTool, runTool, type Ctx } from "./mcpTools";
+import { MOTION_GUIDANCE, isSourceTool, runTool, toolList, type Ctx } from "./mcpTools";
 import { PROMPTS, RESOURCES, RESOURCE_TEMPLATES, getPrompt, readResource } from "./mcpGuide";
 
 export const MODERN = ["2026-07-28"];
@@ -96,7 +96,7 @@ export async function handleRpc(message: unknown, ctx: Ctx) {
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({ tools: TOOL_LIST, ...cacheable });
+      return reply({ tools: toolList(), ...cacheable });
     case "tools/call": {
       const name = textArg(params.name);
       const out = await runTool(name, params.arguments, ctx);

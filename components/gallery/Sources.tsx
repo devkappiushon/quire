@@ -1,6 +1,6 @@
 "use client";
 
-import { type CatalogLibrary } from "@/lib/catalog/schema";
+import type { CatalogLibrary } from "@/lib/catalog/schema";
 
 export function Sources({
   libraries,

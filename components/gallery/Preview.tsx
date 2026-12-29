@@ -2,7 +2,7 @@
 
 import { USER_ADDS } from "@/lib/features";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { type LiveDemo as Live } from "@/lib/catalog/schema";
+import type { LiveDemo as Live } from "@/lib/catalog/schema";
 import { type GalleryItem } from "@/lib/useCatalog";
 import { useCaptureAvailable } from "@/lib/useCatalog";
 import { typeById } from "@/lib/types";

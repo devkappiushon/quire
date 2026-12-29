@@ -1,5 +1,5 @@
 import "server-only";
-import { z } from "zod";
+import { Effect, Result, Schema, SchemaIssue, SchemaTransformation } from "effect";
 import { catalog, facets, libraries, libraryName, readBrief, search, typeById } from "./catalog";
 import type { CatalogComponent } from "./catalog/schema";
 import { TRIGGERS } from "./motion";
@@ -27,39 +27,36 @@ const TECH = [...new Set(items.flatMap((c) => c.tech))].sort();
 const LIBRARY_IDS = libraries.map((l) => l.id);
 export const MAX_IDS = 20;
 
-const componentId = z
-  .string()
-  .trim()
-  .min(3)
-  .max(160)
-  .describe("Quire component id, library/name, e.g. magicui/magic-card. Find ids with quire_search_components.");
+const minLength = (n: number) => Schema.isMinLength(n, { toJsonSchema: () => ({ minLength: n }) });
+
+const text = (max: number, description: string, min = 0) =>
+  (min ? Schema.String.check(minLength(min), Schema.isMaxLength(max)) : Schema.String.check(Schema.isMaxLength(max)))
+    .annotate({ description })
+    .pipe(Schema.decode(SchemaTransformation.trim()), Schema.check(Schema.isMinLength(min)));
+
+const count = (min: number, max: number | undefined, fallback: number, description: string) =>
+  Schema.Int.check(
+    max === undefined ? Schema.isGreaterThanOrEqualTo(min) : Schema.isBetween({ minimum: min, maximum: max }),
+  )
+    .annotate({ description, default: fallback })
+    .pipe(Schema.withDecodingDefaultKey(Effect.succeed(fallback)));
+
+const componentId = text(
+  160,
+  "Quire component id, library/name, e.g. magicui/magic-card. Find ids with quire_search_components.",
+  3,
+);
 
 const filters = {
-  type: z
-    .string()
-    .trim()
-    .max(60)
-    .optional()
-    .describe("Component type id, e.g. button, navbar, text-effect. quire_get_filters lists every id."),
-  trigger: z.enum(TRIGGER_IDS).optional().describe("What starts the motion."),
-  tech: z
-    .string()
-    .trim()
-    .max(40)
-    .optional()
-    .describe(`Animation tech, case-insensitive: ${TECH.join(", ")}.`),
-  library: z
-    .string()
-    .trim()
-    .max(80)
-    .optional()
-    .describe("Library id or name, e.g. magicui or Magic UI. quire_list_libraries lists them."),
-  engine: z
-    .string()
-    .trim()
-    .max(40)
-    .optional()
-    .describe(`Headless engine behind the behavior, id or name: ${ENGINE_IDS.join(", ")}.`),
+  type: Schema.optionalKey(
+    text(60, "Component type id, e.g. button, navbar, text-effect. quire_get_filters lists every id."),
+  ),
+  trigger: Schema.optionalKey(Schema.Literals(TRIGGER_IDS).annotate({ description: "What starts the motion." })),
+  tech: Schema.optionalKey(text(40, `Animation tech, case-insensitive: ${TECH.join(", ")}.`)),
+  library: Schema.optionalKey(
+    text(80, "Library id or name, e.g. magicui or Magic UI. quire_list_libraries lists them."),
+  ),
+  engine: Schema.optionalKey(text(40, `Headless engine behind the behavior, id or name: ${ENGINE_IDS.join(", ")}.`)),
 };
 
 export const findComponent = (id: string) => byId.get(id.trim());
@@ -94,7 +91,7 @@ function resolveFilters(args: { type?: string; tech?: string; library?: string; 
   return { type, tech, engine, library };
 }
 
-type ToolDef<I extends z.ZodObject, O extends z.ZodObject> = {
+type ToolDef<I extends Schema.ConstraintDecoder<unknown>, O extends Schema.Constraint> = {
   name: string;
   legacy: string;
   title: string;
@@ -102,36 +99,39 @@ type ToolDef<I extends z.ZodObject, O extends z.ZodObject> = {
   input: I;
   output: O;
   openWorld?: boolean;
-  run: (args: z.infer<I>, ctx: Ctx) => Promise<z.infer<O>> | z.infer<O>;
+  run: (args: I["Type"], ctx: Ctx) => Promise<O["Type"]> | O["Type"];
 };
 
-const tool = <I extends z.ZodObject, O extends z.ZodObject>(def: ToolDef<I, O>) => def;
-
-const Recommend = z.object({
-  brief: z
-    .string()
-    .trim()
-    .min(3)
-    .max(500)
-    .describe("What you are building and the feel you want, e.g. 'pricing page with a playful toggle and card hover'."),
-  perType: z.number().int().min(1).max(8).default(4).describe("References per component type, 1 to 8."),
+const tool = <I extends Schema.ConstraintDecoder<unknown>, O extends Schema.Constraint>(def: ToolDef<I, O>) => ({
+  ...def,
+  decode: Schema.decodeUnknownResult(def.input, { errors: "all" }),
 });
 
-const Search = z.object({
-  query: z.string().trim().max(200).optional().describe("Words, e.g. 'magnetic button', 'text scramble', 'dock'."),
+const Recommend = Schema.Struct({
+  brief: text(
+    500,
+    "What you are building and the feel you want, e.g. 'pricing page with a playful toggle and card hover'.",
+    3,
+  ),
+  perType: count(1, 8, 4, "References per component type, 1 to 8."),
+});
+
+const Search = Schema.Struct({
+  query: Schema.optionalKey(text(200, "Words, e.g. 'magnetic button', 'text scramble', 'dock'.")),
   ...filters,
-  limit: z.number().int().min(1).max(50).default(12).describe("Results per page, 1 to 50."),
-  offset: z.number().int().min(0).default(0).describe("Results to skip. Pass next_offset from the last page."),
+  limit: count(1, 50, 12, "Results per page, 1 to 50."),
+  offset: count(0, undefined, 0, "Results to skip. Pass next_offset from the last page."),
 });
 
-const One = z.object({ id: componentId });
-const Many = z.object({
-  ids: z
-    .array(componentId)
-    .min(1)
-    .max(MAX_IDS)
-    .describe(`Up to ${MAX_IDS} Quire component ids, e.g. ["magicui/magic-card", "shadcn/accordion"].`),
+const One = Schema.Struct({ id: componentId });
+const Many = Schema.Struct({
+  ids: Schema.Array(componentId)
+    .check(Schema.isMinLength(1), Schema.isMaxLength(MAX_IDS))
+    .annotate({
+      description: `Up to ${MAX_IDS} Quire component ids, e.g. ["magicui/magic-card", "shadcn/accordion"].`,
+    }),
 });
+const NoArgs = Schema.Record(Schema.String, Schema.Unknown);
 
 const spread = (list: CatalogComponent[]) => {
   const seen = new Map<string, number>();
@@ -272,7 +272,7 @@ export const TOOLS = [
     title: "List filter values",
     description:
       "Every valid value for the quire_search_components filters, with counts: types grouped by family, motion triggers, tech, engines and libraries.",
-    input: z.object({}),
+    input: NoArgs,
     output: FiltersOut,
     run: () => facets(items),
   }),
@@ -282,7 +282,7 @@ export const TOOLS = [
     title: "List libraries",
     description:
       "The component libraries in the catalog, with id, name, site URL, a one-line summary and component count.",
-    input: z.object({}),
+    input: NoArgs,
     output: LibrariesOut,
     run: () => ({
       libraries: libraries.map((l) => ({ id: l.id, name: l.name, url: l.url, about: l.blurb, components: l.count })),
@@ -290,26 +290,37 @@ export const TOOLS = [
   }),
 ];
 
-const schema = (s: z.ZodType, io: "input" | "output") => {
-  const { $schema: _drop, ...rest } = z.toJSONSchema(s, { io, unrepresentable: "any" }) as Record<string, unknown>;
-  void _drop;
-  return rest;
+const jsonSchema = (s: Schema.Constraint, onExcessProperty: "ignore" | "error") => {
+  const { schema, definitions } = Schema.toJsonSchemaDocument(s, { onExcessProperty });
+  const { additionalProperties, ...rest } = schema;
+  return {
+    ...(rest.type === "object" && !rest.properties ? { properties: {} } : {}),
+    ...rest,
+    ...(additionalProperties === undefined || additionalProperties === true ? {} : { additionalProperties }),
+    ...(Object.keys(definitions).length ? { $defs: definitions } : {}),
+  };
 };
 
-export const TOOL_LIST = TOOLS.map((t) => ({
-  name: t.name,
-  title: t.title,
-  description: t.description,
-  inputSchema: schema(t.input, "input"),
-  outputSchema: schema(t.output, "output"),
-  annotations: {
+let listed: ReturnType<typeof listTools> | undefined;
+
+function listTools() {
+  return TOOLS.map((t) => ({
+    name: t.name,
     title: t.title,
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: Boolean(t.openWorld),
-  },
-}));
+    description: t.description,
+    inputSchema: jsonSchema(t.input, "ignore"),
+    outputSchema: jsonSchema(t.output, "error"),
+    annotations: {
+      title: t.title,
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: Boolean(t.openWorld),
+    },
+  }));
+}
+
+export const toolList = () => (listed ??= listTools());
 
 const byName = new Map(TOOLS.flatMap((t) => [[t.name, t] as const, [t.legacy, t] as const]));
 
@@ -319,20 +330,26 @@ export const isSourceTool = (name: string) => toolByName(name)?.name === "quire_
 
 const errorResult = (message: string) => ({ content: [{ type: "text", text: message }], isError: true });
 
-function describeIssues(error: z.ZodError) {
-  return error.issues
-    .slice(0, 5)
-    .map((i) => `${i.path.join(".") || "arguments"}: ${i.message}`)
+const formatIssues = SchemaIssue.makeFormatterStandardSchemaV1();
+
+function describeIssues(error: Schema.SchemaError) {
+  return formatIssues(error.issue)
+    .issues.slice(0, 5)
+    .map((i) => {
+      const path = (i.path ?? []).map((p) => String(typeof p === "object" ? p.key : p)).join(".");
+      return `${path || "arguments"}: ${i.message}`;
+    })
     .join("; ");
 }
 
 export async function runTool(name: string, args: unknown, ctx: Ctx) {
   const t = toolByName(name);
   if (!t) return null;
-  const parsed = t.input.safeParse(args ?? {});
-  if (!parsed.success) return errorResult(`Invalid arguments for ${t.name}. ${describeIssues(parsed.error)}.`);
+  const parsed = t.decode(args ?? {});
+  if (Result.isFailure(parsed))
+    return errorResult(`Invalid arguments for ${t.name}. ${describeIssues(parsed.failure)}.`);
   try {
-    const value = await (t.run as (a: unknown, c: Ctx) => unknown)(parsed.data, ctx);
+    const value = await (t.run as (a: unknown, c: Ctx) => unknown)(parsed.success, ctx);
     return { content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value };
   } catch (e) {
     if (e instanceof Refusal) return errorResult(e.message);

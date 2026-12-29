@@ -5,7 +5,8 @@ import { techFrom, triggersFor } from "../lib/motion.ts";
 import { SOURCES, type Source } from "./catalog/sources.ts";
 import { dedupe } from "./catalog/dedupe.ts";
 import { checkout } from "./catalog/git.ts";
-import type { CatalogComponent, CatalogLibrary, Catalog } from "../lib/catalog/schema.ts";
+import { Schema } from "effect";
+import { Catalog, type CatalogComponent, type CatalogLibrary } from "../lib/catalog/schema.ts";
 import type { Registry, RegistryItem } from "../lib/catalog/registry.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -50,7 +51,7 @@ function entry(
     description?: string;
     category?: string;
     type?: string;
-    dependencies?: string[];
+    dependencies?: readonly string[];
     files?: string[];
     docs?: string;
     kind?: string;
@@ -171,7 +172,7 @@ async function build(src: Source): Promise<CatalogComponent[]> {
     const reg: Registry | RegistryItem[] = JSON.parse(
       src.registry ? readFileSync(join(ROOT, src.registry), "utf8") : show(src.path!),
     );
-    const items: RegistryItem[] = Array.isArray(reg) ? reg : (reg.items ?? []);
+    const items: readonly RegistryItem[] = Array.isArray(reg) ? reg : (reg.items ?? []);
     const cats = src.id === "reactbits" ? reactBitsCategories(show) : null;
     const picked = new Map<string, RegistryItem>();
     const rank = (n: string) => {
@@ -295,6 +296,8 @@ if (existsSync(CAPTURES)) {
 components = dedupe(components);
 for (const l of libraries) l.count = components.filter((c) => c.library === l.id).length;
 const catalog: Catalog = { version: 1, generatedAt: new Date().toISOString().slice(0, 10), libraries, components };
+const json = JSON.stringify(catalog);
+Schema.decodeUnknownSync(Catalog, { onExcessProperty: "error", errors: "all" })(JSON.parse(json));
 mkdirSync(join(ROOT, "lib/catalog"), { recursive: true });
-writeFileSync(OUT, JSON.stringify(catalog));
+writeFileSync(OUT, json);
 console.log(`\n${libraries.length} libraries, ${components.length} components -> lib/catalog/data.json`);

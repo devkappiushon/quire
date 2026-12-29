@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { type LiveVariant } from "@/lib/catalog/schema";
+import type { LiveVariant } from "@/lib/catalog/schema";
 import { Tip } from "@/components/ui/tooltip";
 import { ringLayout } from "@/lib/ring";
 import { ArrowLeft, Settings, X } from "lucide-react";

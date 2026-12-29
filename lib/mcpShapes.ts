@@ -1,33 +1,37 @@
-import { z } from "zod";
+import { Schema } from "effect";
 import { libraryName, typeById } from "./catalog";
 import type { CatalogComponent } from "./catalog/schema";
 import { triggerById } from "./motion";
 import { UI_SDK_DOCS, engineName, uiSdkParts } from "./engine";
 
-export const Card = z.object({
-  id: z.string(),
-  title: z.string(),
-  library: z.string(),
-  type: z.string(),
-  motion: z.array(z.string()).optional(),
-  tech: z.array(z.string()).optional(),
-  engine: z.string().optional(),
-  description: z.string().optional(),
-  note: z.string().optional(),
-  docs: z.string(),
-  install: z.string().optional(),
+const Strings = Schema.Array(Schema.String);
+const optional = Schema.optionalKey;
+
+export const Card = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  library: Schema.String,
+  type: Schema.String,
+  motion: optional(Strings),
+  tech: optional(Strings),
+  engine: optional(Schema.String),
+  description: optional(Schema.String),
+  note: optional(Schema.String),
+  docs: Schema.String,
+  install: optional(Schema.String),
 });
 
-export const Full = Card.extend({
-  siteCategory: z.string().optional(),
-  dependencies: z.array(z.string()).optional(),
-  preview: z.string().optional(),
-  liveDemo: z.string().optional(),
-  sourceAvailable: z.boolean(),
-  rebuildWithUiSdk: z.object({ imports: z.array(z.string()), docs: z.string(), how: z.string() }).optional(),
+export const Full = Schema.Struct({
+  ...Card.fields,
+  siteCategory: optional(Schema.String),
+  dependencies: optional(Strings),
+  preview: optional(Schema.String),
+  liveDemo: optional(Schema.String),
+  sourceAvailable: Schema.Boolean,
+  rebuildWithUiSdk: optional(Schema.Struct({ imports: Strings, docs: Schema.String, how: Schema.String })),
 });
 
-export function card(c: CatalogComponent): z.infer<typeof Card> {
+export function card(c: CatalogComponent): typeof Card.Type {
   return {
     id: c.id,
     title: c.title,
@@ -43,7 +47,7 @@ export function card(c: CatalogComponent): z.infer<typeof Card> {
   };
 }
 
-export function full(c: CatalogComponent, base: string): z.infer<typeof Full> {
+export function full(c: CatalogComponent, base: string): typeof Full.Type {
   return {
     ...card(c),
     ...(c.category ? { siteCategory: c.category } : {}),
@@ -67,53 +71,65 @@ function uiSdk(c: CatalogComponent) {
   };
 }
 
-export const RecommendOut = z.object({
-  read: z.object({ types: z.array(z.string()), motion: z.array(z.string()) }),
-  groups: z.array(z.object({ type: z.string(), typeId: z.string(), references: z.array(Card) })).optional(),
-  references: z.array(Card).optional(),
-  motionGuidance: z.string(),
-  next: z.string(),
+export const RecommendOut = Schema.Struct({
+  read: Schema.Struct({ types: Strings, motion: Strings }),
+  groups: optional(
+    Schema.Array(Schema.Struct({ type: Schema.String, typeId: Schema.String, references: Schema.Array(Card) })),
+  ),
+  references: optional(Schema.Array(Card)),
+  motionGuidance: Schema.String,
+  next: Schema.String,
 });
 
-export const SearchOut = z.object({
-  total: z.number(),
-  count: z.number(),
-  offset: z.number(),
-  has_more: z.boolean(),
-  next_offset: z.number().optional(),
-  items: z.array(Card),
+export const SearchOut = Schema.Struct({
+  total: Schema.Finite,
+  count: Schema.Finite,
+  offset: Schema.Finite,
+  has_more: Schema.Boolean,
+  next_offset: optional(Schema.Finite),
+  items: Schema.Array(Card),
 });
 
-export const ManyOut = z.object({
-  items: z.array(Full),
-  missing: z.array(z.object({ id: z.string(), hint: z.string() })),
+export const ManyOut = Schema.Struct({
+  items: Schema.Array(Full),
+  missing: Schema.Array(Schema.Struct({ id: Schema.String, hint: Schema.String })),
 });
 
-export const SourceOut = z.object({
-  id: z.string(),
-  title: z.string(),
-  library: z.string(),
-  readable: z.boolean(),
-  from: z.string().optional(),
-  notice: z.string().optional(),
-  install: z.string().optional(),
-  docs: z.string(),
-  dependencies: z.array(z.string()).optional(),
-  files: z.array(z.object({ path: z.string(), content: z.string(), truncated: z.boolean().optional() })).optional(),
-  note: z.string().optional(),
+export const SourceOut = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  library: Schema.String,
+  readable: Schema.Boolean,
+  from: optional(Schema.String),
+  notice: optional(Schema.String),
+  install: optional(Schema.String),
+  docs: Schema.String,
+  dependencies: optional(Strings),
+  files: optional(
+    Schema.Array(Schema.Struct({ path: Schema.String, content: Schema.String, truncated: optional(Schema.Boolean) })),
+  ),
+  note: optional(Schema.String),
 });
 
-export const Count = z.object({ id: z.string(), name: z.string().optional(), count: z.number() });
-export const FiltersOut = z.object({
-  types: z.array(Count.extend({ family: z.string() })),
-  triggers: z.array(Count),
-  tech: z.array(Count),
-  engines: z.array(Count),
-  libraries: z.array(Count),
+const countFields = { id: Schema.String, name: optional(Schema.String), count: Schema.Finite };
+const Count = Schema.Struct(countFields);
+
+export const FiltersOut = Schema.Struct({
+  types: Schema.Array(Schema.Struct({ ...countFields, family: Schema.String })),
+  triggers: Schema.Array(Count),
+  tech: Schema.Array(Count),
+  engines: Schema.Array(Count),
+  libraries: Schema.Array(Count),
 });
 
-export const LibrariesOut = z.object({
-  libraries: z.array(
-    z.object({ id: z.string(), name: z.string(), url: z.string(), about: z.string(), components: z.number() }),
+export const LibrariesOut = Schema.Struct({
+  libraries: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      name: Schema.String,
+      url: Schema.String,
+      about: Schema.String,
+      components: Schema.Finite,
+    }),
   ),
 });

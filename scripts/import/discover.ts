@@ -38,9 +38,9 @@ export function pickRegistry(files: string[], read: (path: string) => string) {
   const candidates = files
     .filter((f) => /(^|\/)registry\.json$/.test(f) && !/node_modules|\/r\/styles\//.test(f))
     .sort((a, b) => Number(/public\/r\//.test(b)) - Number(/public\/r\//.test(a)) || a.length - b.length);
-  let best: { path: string; items: RegistryItem[]; count: number } | undefined;
+  let best: { path: string; items: readonly RegistryItem[]; count: number } | undefined;
   for (const path of candidates) {
-    let items: RegistryItem[];
+    let items: readonly RegistryItem[];
     try {
       items = itemsOf(JSON.parse(read(path)));
     } catch {
@@ -68,7 +68,7 @@ export function hostedRegistry(path: string, json: string) {
   return { path, dir: "", root: "", built: false, items, count };
 }
 
-export function demoStyle(items: RegistryItem[]): "suffix" | "prefix" {
+export function demoStyle(items: readonly RegistryItem[]): "suffix" | "prefix" {
   const names = items.map((i) => i.name);
   const suffix = names.filter((n) => /-demo(-\d+)?$/.test(n)).length;
   const prefix = names.filter((n) => /^demo-/.test(n)).length;

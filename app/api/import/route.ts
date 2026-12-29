@@ -4,13 +4,11 @@ import { USER_ADDS } from "@/lib/features";
 import { rateLimited } from "@/lib/rateLimit";
 import { classify } from "@/lib/types";
 import type { ImportItem, ImportResult } from "@/lib/importTypes";
-import type { Registry } from "@/lib/catalog/registry";
+import { decodeRegistry, decodeRegistryIndex, type Registry, type RegistryIndexEntry } from "@/lib/catalog/registry";
 
 export const runtime = "nodejs";
 
 const MAX_ITEMS = 300;
-
-type RegistryIndexEntry = { name: string; homepage?: string; url?: string };
 
 const COMPONENT_TYPES = new Set(["registry:ui", "registry:component", "registry:block", undefined]);
 
@@ -87,8 +85,8 @@ async function fromSitemap(page: URL) {
 let indexCache: { at: number; list: RegistryIndexEntry[] } | null = null;
 async function registryIndex() {
   if (indexCache && Date.now() - indexCache.at < 6 * 3600_000) return indexCache.list;
-  const list = (await fetchJSON<RegistryIndexEntry[]>("https://ui.shadcn.com/r/registries.json")) ?? [];
-  indexCache = { at: Date.now(), list: Array.isArray(list) ? list : [] };
+  const list = decodeRegistryIndex(await fetchJSON<unknown>("https://ui.shadcn.com/r/registries.json"));
+  indexCache = { at: Date.now(), list };
   return indexCache.list;
 }
 
@@ -97,8 +95,8 @@ type Found = { registry: Registry; install: (name: string) => string; ref: (name
 async function findRegistry(page: URL, html: string, extraHtml: () => Promise<string>): Promise<Found | null> {
   const host = page.hostname.replace(/^www\./, "");
   const tryRegistry = async (url: string) => {
-    const r = await fetchJSON<Registry>(url);
-    return r && Array.isArray(r.items) && r.items.length ? r : null;
+    const r = decodeRegistry(await fetchJSON<unknown>(url));
+    return r?.items?.length ? r : null;
   };
 
   const entry = (await registryIndex()).find((e) => {
