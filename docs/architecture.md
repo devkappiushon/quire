@@ -171,9 +171,11 @@ out of layout. Without it, 32 parked frames made long scrolls slower than unmoun
 measure within noise of unmounting, and a short scroll back is faster because fewer frames are built again. Each
 parked frame costs about 10 MB.
 
-At most three frames load at once (`components/gallery/liveQueue.ts`). Cards on the screen go first. A card ahead
-of the screen starts only when no card on the screen waits or loads, and cards ahead never hold the last slot, so a
-card that scrolls in always finds one. A waiting card that reaches the screen moves to the front. A slot frees when
+At most three frames load at once (`components/gallery/liveQueue.ts`). The card under the pointer, or with focus
+inside it, goes before every other card and may take a fourth slot, so the card the person looks at never waits
+behind the rest of the screen. Then cards on the screen go first. A card ahead of the screen starts only when no
+card on the screen waits or loads, and cards ahead never hold the last slot, so a card that scrolls in always
+finds one. A waiting card that reaches the screen moves to the front. A slot frees when
 the frame's document loads, when its demo is ready, or after 6 s. The frame's `load` event matters for cards ahead:
 Chrome pauses rendering in sandboxed frames that are off the screen, so their demo only reports ready once it
 scrolls in. The still image stays under the frame until the demo is ready.
@@ -347,12 +349,34 @@ called from Effect routes as plain functions until its step.
   asks for. Leaving the preload list takes months, so a subdomain that must serve plain HTTP cannot exist.
 - `/.well-known/security.txt` points reporters to GitHub's private vulnerability reporting. Its `Expires` is a
   year after the build, so any deploy within a year keeps it valid.
-- Live demos in `/stage/` are third-party code. Every response under `/stage/` carries a `sandbox` content
-  security policy without `allow-same-origin`, so the demo runs in an opaque origin whether it is framed or
-  opened directly: it cannot read the app's `localStorage` or cookies or call the API as the app. The `iframe`
-  in `Preview.tsx` repeats the same sandbox. Two things follow. The demo's module scripts and fonts load with
-  CORS, so `/stage/` sends `Access-Control-Allow-Origin: *`. And its `ready` message arrives with the origin
-  `null`, so `Preview.tsx` accepts that origin and trusts the message only because it comes from its own frame.
+- Live demos in `/stage/` are third-party code. On the app's own host, every response under `/stage/` carries a
+  `sandbox` content security policy without `allow-same-origin`, so the demo runs in an opaque origin whether it
+  is framed or opened directly: it cannot read the app's `localStorage` or cookies or call the API as the app.
+  The `iframe` in `Preview.tsx` repeats the same sandbox. Two things follow. The demo's module scripts and fonts
+  load with CORS, so `/stage/` sends `Access-Control-Allow-Origin: *`. And its `ready` message arrives with the
+  origin `null`, so `Preview.tsx` accepts that origin and trusts the message only because it comes from its own
+  frame.
+- An opaque origin has a price: Chrome caches nothing a document in an opaque origin loads (its network
+  partition key is one-off), so every frame downloaded its library's whole stage bundle again, about 170 KB per
+  card on `/app/all-libraries`, 2.1 MB for the first screen and the same again on every visit. With
+  `NEXT_PUBLIC_STAGE_ORIGIN` set (`lib/stage.ts`), frames load the stage from that origin instead, with
+  `allow-same-origin` in both sandboxes. The demo still cannot reach the app, because the stage origin is not the
+  app's: the browser keeps its storage, its DOM and its process apart, and `stageFrame` never adds
+  `allow-same-origin` when the stage origin is the app's own. On the stage host, `next.config.ts` sends the stage
+  policy with `allow-same-origin`, `frame-ancestors` for `SITE_URL` only (and `localhost` when the stage origin
+  itself is local), and `Origin-Agent-Cluster: ?1`, which asks Chrome for a process of the stage's own: a
+  subdomain is the same site as the app, and without it Chrome would run every demo in the app's process. Every
+  other path on the stage host redirects to `SITE_URL`, so the app never runs on the origin the demos share.
+  `isCrossSite` already refuses `same-site` requests, and a cookie the app sets must stay host-only (no
+  `Domain`), or the stage subdomain would see it. Measured on `/app/all-libraries` (1440 x 900, 40 ms RTT,
+  20 Mbps): the first screen loads 0.73 MB of stage files instead of 2.1 MB, a visit back loads none instead of
+  2.1 MB, three screens of scrolling load 0.34 MB instead of 3.7 MB, and every card on screen is live about a
+  fifth sooner. Hashed stage files (`/stage/*/assets/*`) are `immutable` for a year on both hosts.
+- The stage posts `ready` and `escape` to its parent with the target origin `*`, because on its own origin the
+  parent's origin differs from its own; the messages carry nothing private. The eight built entries in
+  `public/stage/*/assets/index-*.js` had `location.origin` in that call and were changed in place, one token
+  each, instead of rebuilt: `stage/setup.sh` installs every library at its latest version, so a rebuild would
+  change the demos themselves. A rebuild picks up the same change from `stage/template/src/main.tsx`.
 - The library is data from outside the code: it comes from `localStorage`, which any script on the origin can
   write, and from a backup file the person picks. `cleanLibrary` in `lib/libraryShape.ts` runs on both. It
   drops a bookmark whose link is not `http` or `https` and repairs fields of the wrong type, so a crafted file

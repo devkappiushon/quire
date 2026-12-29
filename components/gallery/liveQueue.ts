@@ -1,4 +1,4 @@
-export type LiveTicket = { free: () => void; hurry: () => void; wanted: () => void };
+export type LiveTicket = { free: () => void; hurry: () => void; wanted: () => void; isWanted: () => boolean };
 
 export function liveQueue(limit: number, defer: (run: () => void) => void = (run) => run()) {
   type Slot = { start: () => void; urgent: boolean; wanted: boolean; granted: boolean; done: boolean };
@@ -11,7 +11,7 @@ export function liveQueue(limit: number, defer: (run: () => void) => void = (run
     if (held) return undefined;
     const wanted = waiting.find((s) => s.wanted);
     if (wanted && running.size <= limit) return wanted;
-    if (running.size >= limit) return undefined;
+    if (running.size >= limit || [...running].some((s) => s.wanted)) return undefined;
     const urgent = waiting.find((s) => s.urgent);
     if (urgent) return urgent;
     if (running.size >= limit - 1 || urgentPending()) return undefined;
@@ -55,6 +55,7 @@ export function liveQueue(limit: number, defer: (run: () => void) => void = (run
           slot.wanted = slot.urgent = true;
           pump();
         },
+        isWanted: () => slot.wanted,
       };
     },
     hold(on: boolean) {

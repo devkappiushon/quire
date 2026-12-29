@@ -98,6 +98,21 @@ describe("liveQueue", () => {
     expect(q.busy).toBe(2);
   });
 
+  it("starts no other card while the card under the pointer loads", () => {
+    const q = liveQueue(2);
+    const busy = [q.request(() => {}), q.request(() => {})];
+    const pointed = q.request(() => {});
+    pointed.wanted();
+    expect(pointed.isWanted()).toBe(true);
+    const screen = vi.fn();
+    q.request(screen);
+    busy[0].free();
+    expect(screen).not.toHaveBeenCalled();
+    pointed.free();
+    expect(screen).toHaveBeenCalledOnce();
+    busy[1].free();
+  });
+
   it("ignores a wish for a card that already started or was freed", () => {
     const q = liveQueue(1);
     const started = q.request(() => {});

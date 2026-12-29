@@ -13,6 +13,7 @@ import { liveCache, liveQueue, type LiveTicket } from "@/components/gallery/live
 
 const LOADING = 3;
 const GIVE_UP = 6000;
+const WANTED_ALONE = 1000;
 const nextFrame = (run: () => void) => requestAnimationFrame(() => setTimeout(run, 0));
 const queue = liveQueue(LOADING, (run) => (typeof requestAnimationFrame === "function" ? nextFrame(run) : run()));
 const parked = liveCache(parkLimit, isScrolling);
@@ -84,5 +85,10 @@ export function useLiveMount(enabled: boolean) {
   }, [el, enabled]);
 
   const free = () => ticket.current?.free();
-  return { parked: out, on: enabled && near && granted, attach: setEl, ready: free, loaded: free };
+  const loaded = () => {
+    const t = ticket.current;
+    if (t?.isWanted()) setTimeout(t.free, WANTED_ALONE);
+    else t?.free();
+  };
+  return { parked: out, on: enabled && near && granted, attach: setEl, ready: free, loaded };
 }

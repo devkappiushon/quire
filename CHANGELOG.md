@@ -23,6 +23,11 @@ cut.
 
 ### Changed
 
+- Live previews can load from their own origin (`NEXT_PUBLIC_STAGE_ORIGIN`). Chrome caches nothing a sandboxed
+  frame in an opaque origin downloads, so every card fetched its library's demo bundle again; on its own origin
+  the first screen of `/app/all-libraries` loads 0.73 MB instead of 2.1 MB, a visit back loads nothing, and cards
+  go live about a fifth sooner. Hashed demo files are cached for a year, and the card under the pointer starts its
+  live demo before every other card.
 - The server starts its move to Effect 4. The status, capture and client error routes run on one Effect runtime,
   the server's environment is read and checked in one place, and production logs are one JSON line per entry.
 - Bun replaces npm as the package manager and script runner. `bun.lock` replaces `package-lock.json`, CI installs
