@@ -1,7 +1,8 @@
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { handleRpc, sourceReads } from "./mcp";
-import { MAX_IDS, TOOLS } from "./mcpTools";
+import { SCHEMAS } from "./mcpSchemas";
+import { MAX_IDS, TOOLS, type ToolName } from "./mcpTools";
 
 const ctx = { base: "https://quire.fyi" };
 type Reply = {
@@ -106,7 +107,7 @@ describe("handleRpc", () => {
   });
 
   it("returns structured content that matches each tool's output schema", async () => {
-    const calls: [string, object][] = [
+    const calls: [ToolName, object][] = [
       ["quire_recommend", { brief: "pricing page with a playful toggle and a hover effect on cards" }],
       ["quire_search_components", { query: "globe" }],
       ["quire_get_component", { id: "animate-ui/components-radix-dialog" }],
@@ -117,8 +118,7 @@ describe("handleRpc", () => {
     for (const [name, args] of calls) {
       const reply = await tool(name, args);
       expect(reply.result!.isError).toBeUndefined();
-      const def = TOOLS.find((t) => t.name === name)!;
-      const checked = Schema.decodeUnknownResult(def.output, { onExcessProperty: "error" })(data(reply));
+      const checked = Schema.decodeUnknownResult(SCHEMAS[name].output, { onExcessProperty: "error" })(data(reply));
       expect(Result.isSuccess(checked)).toBe(true);
       expect(JSON.parse(reply.result!.content![0].text)).toEqual(data(reply));
     }

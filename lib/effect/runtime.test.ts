@@ -4,7 +4,8 @@ import { TestConsole } from "effect/testing";
 import { Capture, runCaptureRoute } from "@/lib/capture";
 import { recoverRoute, runRoute } from "@/lib/effect/runtime";
 import { Net } from "@/lib/net";
-import { orTooMany, RateLimit, ROUTE_LIMITS } from "@/lib/rateLimit";
+import { ROUTE_LIMITS } from "@/lib/limiter";
+import { orTooMany, RateLimit } from "@/lib/rateLimit";
 import { runSourceRoute, Source } from "@/lib/source";
 
 describe("recoverRoute", () => {

@@ -50,8 +50,9 @@ bun run test:e2e
 ```
 
 `bun run check` runs the comment check, Prettier, ESLint, the type check, the Effect diagnostics and the unit tests.
-`bun run check:bundle` fails when the browser bundle holds Effect code, which stays on the server. `bun run format`
-fixes formatting.
+`bun run check:bundle` fails when the browser bundle holds Effect code, which stays on the server, or when
+`/api/mcp` loads Effect on its first request. `bun run format` fixes formatting. After you change an MCP tool's
+name, text or schema, run `bun run mcp:tools` to write `lib/mcpToolList.json`; a unit test fails until you do.
 
 ## Pull requests
 

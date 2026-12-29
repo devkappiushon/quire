@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalog, facets, readBrief, search } from "./index";
+import { catalog, compareTitles, facets, readBrief, search } from "./index";
 
 describe("search", () => {
   it("ranks a title match first", () => {
@@ -22,6 +22,34 @@ describe("search", () => {
 
   it("returns nothing for words no component has", () => {
     expect(search(catalog.components, { query: "zzqqxx" }).total).toBe(0);
+  });
+
+  it("sorts results with the same score by title", () => {
+    const titles = search(catalog.components, { type: "button", limit: 50 }).items.map((c) => c.title);
+    expect(titles.length).toBeGreaterThan(1);
+    expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
+  });
+
+  it("gives the same answers on a repeated search", () => {
+    const first = search(catalog.components, { query: "magnetic button", limit: 12 });
+    const again = search(catalog.components, { query: "magnetic button", limit: 12 });
+    expect(again).toEqual(first);
+  });
+});
+
+describe("compareTitles", () => {
+  it("orders every pair of catalog titles the way localeCompare does", () => {
+    const titles = catalog.components.map((c) => c.title);
+    const wrong = titles.flatMap((a) =>
+      titles.filter((b) => Math.sign(compareTitles(a, b)) !== Math.sign(a.localeCompare(b))).map((b) => `${a} | ${b}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("puts a lowercase title before the same title in capitals", () => {
+    expect(compareTitles("Line chart", "Line Chart")).toBe(-1);
+    expect(compareTitles("Line Chart", "Line chart")).toBe(1);
+    expect(compareTitles("Line chart", "Line chart")).toBe(0);
   });
 });
 

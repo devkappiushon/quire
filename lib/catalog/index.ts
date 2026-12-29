@@ -60,20 +60,33 @@ const STOP = new Set(
   ),
 );
 
+type Haystack = { title: string; name: string; meta: string; body: string };
+
+const haystacks = new WeakMap<CatalogComponent, Haystack>();
+
 function haystack(c: CatalogComponent) {
-  return {
-    title: c.title.toLowerCase(),
-    name: c.name.toLowerCase().replace(/[-_]/g, " "),
-    meta: [c.category, typeById(c.type).name, ...c.triggers, ...c.tech, engineName(c.engine), libraryName(c)]
-      .join(" ")
-      .toLowerCase(),
-    body: (c.description ?? "").toLowerCase() + " " + (c.note ?? "").toLowerCase(),
-  };
+  let h = haystacks.get(c);
+  if (!h) {
+    h = {
+      title: c.title.toLowerCase(),
+      name: c.name.toLowerCase().replace(/[-_]/g, " "),
+      meta: [c.category, typeById(c.type).name, ...c.triggers, ...c.tech, engineName(c.engine), libraryName(c)]
+        .join(" ")
+        .toLowerCase(),
+      body: (c.description ?? "").toLowerCase() + " " + (c.note ?? "").toLowerCase(),
+    };
+    haystacks.set(c, h);
+  }
+  return h;
 }
 
-function score(c: CatalogComponent, ts: string[]) {
+export function compareTitles(a: string, b: string, lowerA = a.toLowerCase(), lowerB = b.toLowerCase()) {
+  if (lowerA !== lowerB) return lowerA < lowerB ? -1 : 1;
+  return a === b ? 0 : a > b ? -1 : 1;
+}
+
+function score(c: CatalogComponent, h: Haystack, ts: string[]) {
   if (!ts.length) return 1;
-  const h = haystack(c);
   let s = 0;
   for (const t of ts) {
     if (h.title.includes(t)) s += 5;
@@ -97,9 +110,12 @@ export function search(items: CatalogComponent[], q: Query) {
     .filter((c) => !q.tech || c.tech.some((t) => t.toLowerCase() === q.tech!.toLowerCase()))
     .filter((c) => !engine || c.engine === engine)
     .filter((c) => !lib || c.library === lib || libraryName(c).toLowerCase() === lib)
-    .map((c) => ({ c, s: score(c, ts) }))
+    .map((c) => {
+      const h = haystack(c);
+      return { c, h, s: score(c, h, ts) };
+    })
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || a.c.title.localeCompare(b.c.title));
+    .sort((a, b) => b.s - a.s || compareTitles(a.c.title, b.c.title, a.h.title, b.h.title));
   const from = Math.max(0, q.offset ?? 0);
   return { total: hits.length, items: hits.slice(from, from + Math.min(q.limit ?? 12, 50)).map((x) => x.c) };
 }

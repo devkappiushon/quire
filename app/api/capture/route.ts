@@ -1,9 +1,9 @@
 import { Effect, Option, Schema } from "effect";
 import { Capture, runCaptureRoute } from "@/lib/capture";
-import { logWarning } from "@/lib/effect/log";
+import { logWarning, suspicious } from "@/lib/effect/log";
 import { Net } from "@/lib/net";
 import { orTooMany, RateLimit } from "@/lib/rateLimit";
-import { isCrossSite, suspicious } from "@/lib/security";
+import { isCrossSite } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

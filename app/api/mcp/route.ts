@@ -1,6 +1,6 @@
 import { handleRpc, MAX_SOURCE_READS, sourceReads, supportedVersion, unsupportedVersion } from "@/lib/mcp";
 import { readCapped } from "@/lib/capped";
-import { limitOutsideRuntime } from "@/lib/rateLimit";
+import { limitOutsideRuntime } from "@/lib/limiter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

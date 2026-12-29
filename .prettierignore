@@ -11,3 +11,4 @@ stage/out/
 app/.well-known/workflow/
 coverage/
 .lighthouseci/
+lib/mcpToolList.json
