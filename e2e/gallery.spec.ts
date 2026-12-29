@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import catalog from "../lib/catalog/data.json" with { type: "json" };
+import { typeById } from "../lib/types";
 
 type StoredLibrary = {
   mode?: string;
@@ -42,6 +43,26 @@ test("starring a card saves it and Undo brings back a removed one", async ({ pag
 
   await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
   await expect.poll(async () => (await stored(page))?.bookmarks.length).toBe(2);
+});
+
+test("starring a card far down the grid keeps the loaded cards and the scroll", async ({ page }) => {
+  await page.goto("/app/all-libraries");
+  await expect(cards(page).first()).toBeVisible();
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, 1500);
+      return cards(page).count();
+    })
+    .toBeGreaterThan(40);
+  const card = cards(page).nth(40);
+  await card.scrollIntoViewIfNeeded();
+  const loaded = await cards(page).count();
+  const y = await page.evaluate(() => window.scrollY);
+
+  await card.locator("[data-star]").click();
+  await expect(page.getByRole("status")).toHaveText("Starred");
+  expect(await cards(page).count()).toBeGreaterThanOrEqual(loaded);
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
 });
 
 test("the search bar filters the view and / focuses it", async ({ page }) => {
@@ -342,6 +363,28 @@ test("a stale filter in a library's address falls back to Effects", async ({ pag
   const tree = page.getByRole("tree", { name: "Component types" });
   await expect(tree.getByRole("treeitem", { name: /^Effects/ })).toHaveAttribute("aria-selected", "true");
   await expect(cards(page).first()).toBeVisible();
+});
+
+test("a library page shows only its filter's cards while the catalog loads", async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes)
+          if (node instanceof HTMLElement)
+            for (const el of [node, ...node.querySelectorAll<HTMLElement>("[data-card]")])
+              if (el.dataset.card) seen.push(el.dataset.card);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/app/all-libraries/magicui");
+  await expect(cards(page).first()).toBeVisible();
+  const effects = new Set(
+    catalog.components.filter((c) => c.library === "magicui" && typeById(c.type).family === "Effect").map((c) => c.id),
+  );
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.filter((id) => !effects.has(id))).toEqual([]);
 });
 
 test("an old library group address redirects to the library with that filter", async ({ page }) => {

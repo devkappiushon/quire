@@ -1,6 +1,16 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  startTransition,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { CatalogLibrary } from "@/lib/catalog/schema";
 import { type GalleryItem } from "@/lib/useCatalog";
 import { typeById } from "@/lib/types";
@@ -13,15 +23,18 @@ import { deal } from "@/lib/deal";
 import { agentText } from "@/lib/agentText";
 import { useCardLive } from "@/components/gallery/useCardLive";
 import { useLiveMount } from "@/components/gallery/useLiveMount";
-import { useReducedMotion } from "@/lib/media";
+import { prefersReducedMotion, useReducedMotion } from "@/lib/media";
 import type { Picked } from "@/components/gallery/types";
 import { LiveDemo, Preview } from "@/components/gallery/Preview";
 import { VariantsMenu } from "@/components/gallery/VariantsMenu";
 import { AgentButton, OpenDetails } from "@/components/gallery/CardButtons";
+import { keepFrames } from "@/components/gallery/keepFrames";
 
 const PAGE = 24;
 export function Gallery({
   items,
+  facets,
+  listKey,
   title,
   about,
   libraries,
@@ -43,6 +56,8 @@ export function Gallery({
   onLibrary,
 }: {
   items: GalleryItem[];
+  facets: { type: string; triggers: string[] }[];
+  listKey: string;
   title: string;
   about?: string;
   libraries: CatalogLibrary[];
@@ -63,12 +78,20 @@ export function Gallery({
   library?: string | null;
   onLibrary?: (key: string | null) => void;
 }) {
-  const active = useMemo(() => resolveFilter(filter, items, filterMode), [filter, items, filterMode]);
-  const filtered = useMemo(() => applyFilter(items, active), [items, active]);
+  const active = useMemo(() => resolveFilter(filter, facets, filterMode), [filter, facets, filterMode]);
+  const activeKey = JSON.stringify(active);
+  const [list, setList] = useState({ listKey, facets, id: 0 });
+  const listId = list.listKey === listKey && list.facets === facets ? list.id : list.id + 1;
+  if (listId !== list.id) setList({ listKey, facets, id: listId });
+  const lagging = useDeferredValue(`${listId} ${activeKey}`);
+  const shownKey = lagging.startsWith(`${listId} `) ? lagging.slice(`${listId} `.length) : activeKey;
+  const shownFilter = useMemo<Filter>(() => JSON.parse(shownKey), [shownKey]);
+  const filtered = useMemo(() => applyFilter(items, shownFilter), [items, shownFilter]);
   const [shown, setShown] = useState(PAGE);
-  const [pagedFor, setPagedFor] = useState(filtered);
-  if (pagedFor !== filtered) {
-    setPagedFor(filtered);
+  const pageKey = `${listKey}\n${shownKey}`;
+  const [pagedFor, setPagedFor] = useState(pageKey);
+  if (pagedFor !== pageKey) {
+    setPagedFor(pageKey);
     setShown(PAGE);
   }
   const more = useRef<HTMLDivElement>(null);
@@ -77,22 +100,35 @@ export function Gallery({
   const nameOf = (i: GalleryItem) => i.site ?? libName.get(i.library) ?? i.library;
 
   const root = useRef<HTMLElement>(null);
-  const before = useRef<Map<string, DOMRect> | null>(null);
-  const starWithMotion = (i: GalleryItem) => {
-    const m = new Map<string, DOMRect>();
+  const before = useRef<{ rects: Map<string, DOMRect>; y: number } | null>(null);
+  const latestStar = useRef(onStar);
+  useLayoutEffect(() => {
+    latestStar.current = onStar;
+  });
+  const starWithMotion = useCallback((i: GalleryItem) => {
+    const rects = new Map<string, DOMRect>();
     root.current
       ?.querySelectorAll<HTMLElement>("[data-card]")
-      .forEach((el) => m.set(el.dataset.card!, el.getBoundingClientRect()));
-    before.current = m;
-    onStar?.(i);
-  };
+      .forEach((el) => rects.set(el.dataset.card!, el.getBoundingClientRect()));
+    before.current = { rects, y: window.scrollY };
+    latestStar.current?.(i);
+  }, []);
   useLayoutEffect(() => {
     const prev = before.current;
     before.current = null;
-    if (!prev || !root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!prev || !root.current) return;
+    if (window.scrollY !== prev.y) window.scrollTo({ top: prev.y, behavior: "instant" });
+    if (prefersReducedMotion()) return;
     const easing = "cubic-bezier(.2,.8,.2,1)";
-    root.current.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
-      const was = prev.get(el.dataset.card!);
+    const height = window.innerHeight;
+    const seen = (r: DOMRect | undefined) => Boolean(r && r.bottom > 0 && r.top < height);
+    const cards = [...root.current.querySelectorAll<HTMLElement>("[data-card]")].map((el) => ({
+      el,
+      was: prev.rects.get(el.dataset.card!),
+      now: el.getBoundingClientRect(),
+    }));
+    for (const { el, was, now } of cards) {
+      if (!seen(now) && !seen(was)) continue;
       if (!was) {
         el.animate(
           [
@@ -101,12 +137,11 @@ export function Gallery({
           ],
           { duration: 320, easing },
         );
-        return;
+        continue;
       }
-      const now = el.getBoundingClientRect();
       const dx = was.left - now.left;
       const dy = was.top - now.top;
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
       const duration = Math.min(700, 380 + Math.hypot(dx, dy) * 0.25);
       el.style.position = "relative";
       el.style.zIndex = "2";
@@ -115,7 +150,7 @@ export function Gallery({
           el.style.position = "";
           el.style.zIndex = "";
         };
-    });
+    }
   }, [items]);
 
   const dealtRef = useRef(false);
@@ -173,7 +208,7 @@ export function Gallery({
         )}
 
         <Filters
-          items={items}
+          items={facets}
           filter={active}
           mode={filterMode}
           onChange={(f) => onFilter?.(f, filterMode)}
@@ -197,16 +232,16 @@ export function Gallery({
                 <span className="text-faint tabular-nums">{sec.items.length}</span>
                 <span className="text-[12px] text-faint opacity-0 transition group-hover:opacity-100">View all</span>
               </button>
-              <div data-grid className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div data-grid ref={keepFrames} className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {sec.items.slice(0, 4).map((i, n) => (
                   <div key={i.id} className={n === 3 ? "xl:hidden" : undefined}>
                     <ComponentCard
                       item={i}
                       site={nameOf(i)}
-                      onOpen={() => onOpen(i)}
-                      onStar={onStar ? () => starWithMotion(i) : undefined}
+                      onOpen={onOpen}
+                      onStar={onStar && starWithMotion}
                       tools={tools?.(i)}
-                      onAgent={onAgent && (() => onAgent(agentText(i, nameOf(i))))}
+                      onAgent={onAgent}
                     />
                   </div>
                 ))}
@@ -217,16 +252,16 @@ export function Gallery({
       ) : filtered.length === 0 ? (
         (empty ?? <p className="pt-16 text-center text-muted">Nothing here yet.</p>)
       ) : (
-        <div data-grid className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div data-grid ref={keepFrames} className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.slice(0, shown).map((i) => (
             <ComponentCard
               key={i.id}
               item={i}
               site={nameOf(i)}
-              onOpen={() => onOpen(i)}
-              onStar={onStar ? () => starWithMotion(i) : undefined}
+              onOpen={onOpen}
+              onStar={onStar && starWithMotion}
               tools={tools?.(i)}
-              onAgent={onAgent && (() => onAgent(agentText(i, nameOf(i))))}
+              onAgent={onAgent}
             />
           ))}
         </div>
@@ -235,7 +270,7 @@ export function Gallery({
     </section>
   );
 }
-function ComponentCard({
+const ComponentCard = memo(function ComponentCard({
   item,
   site,
   onOpen,
@@ -245,10 +280,10 @@ function ComponentCard({
 }: {
   item: GalleryItem;
   site: string;
-  onOpen: () => void;
-  onStar?: () => void;
+  onOpen: (item: GalleryItem) => void;
+  onStar?: (item: GalleryItem) => void;
   tools?: React.ReactNode;
-  onAgent?: () => void;
+  onAgent?: (text: string) => void;
 }) {
   const starred = Boolean(item.saved);
   const [pop, setPop] = useState(false);
@@ -296,7 +331,7 @@ function ComponentCard({
               onOpenChange={reduce ? hover.hold : undefined}
             />
           )}
-          <OpenDetails onClick={onOpen} />
+          <OpenDetails onClick={() => onOpen(item)} />
           {onStar && (
             <Tip label={starred ? "Remove from Starred" : "Star"}>
               <button
@@ -306,7 +341,7 @@ function ComponentCard({
                   e.preventDefault();
                   e.stopPropagation();
                   setPop(!starred);
-                  onStar();
+                  onStar(item);
                 }}
                 onPointerDown={(e) => e.stopPropagation()}
                 aria-pressed={starred}
@@ -328,7 +363,7 @@ function ComponentCard({
         >
           <div className="flex items-center justify-between gap-3">
             <span className="min-w-0 truncate first-letter:uppercase">{item.title}</span>
-            {onAgent && <AgentButton onClick={onAgent} />}
+            {onAgent && <AgentButton onClick={() => onAgent(agentText(item, site))} />}
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-3">
             <p className="min-w-0 truncate text-[12px] text-faint">
@@ -342,4 +377,4 @@ function ComponentCard({
       </div>
     </article>
   );
-}
+});

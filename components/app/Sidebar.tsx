@@ -34,11 +34,16 @@ export function Sidebar(props: {
 
   const ruler = useRef<HTMLElement>(null);
   const grow = (e: React.MouseEvent) => {
-    for (const el of ruler.current?.querySelectorAll<HTMLElement>("[data-row]") ?? []) {
+    const rows = [...(ruler.current?.querySelectorAll<HTMLElement>("[data-row]") ?? [])];
+    const centers = rows.map((el) => {
       const r = el.getBoundingClientRect();
-      const d = Math.abs(e.clientY - (r.top + r.height / 2)) / r.height;
-      el.style.setProperty("--grow", String(Math.max(0, 1 - d / 3).toFixed(2)));
-    }
+      return { mid: r.top + r.height / 2, height: r.height };
+    });
+    rows.forEach((el, i) => {
+      const { mid, height } = centers[i];
+      const value = String(Math.max(0, 1 - Math.abs(e.clientY - mid) / height / 3).toFixed(2));
+      if (el.style.getPropertyValue("--grow") !== value) el.style.setProperty("--grow", value);
+    });
   };
   const settle = () =>
     ruler.current?.querySelectorAll<HTMLElement>("[data-row]").forEach((el) => el.style.removeProperty("--grow"));
