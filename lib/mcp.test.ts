@@ -1,6 +1,7 @@
+import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { handleRpc, sourceReads } from "./mcp";
-import { TOOLS } from "./mcpTools";
+import { MAX_IDS, TOOLS } from "./mcpTools";
 
 const ctx = { base: "https://quire.fyi" };
 type Reply = {
@@ -70,6 +71,40 @@ describe("handleRpc", () => {
     }
   });
 
+  it("publishes the input limits and defaults that agents rely on", async () => {
+    const reply = await call("tools/list");
+    const tools = reply.result!.tools as {
+      name: string;
+      inputSchema: { required?: string[]; properties: Record<string, unknown> };
+      outputSchema: { additionalProperties?: unknown };
+    }[];
+    const input = (name: string) => tools.find((t) => t.name === name)!.inputSchema;
+    expect(input("quire_recommend")).toMatchObject({
+      required: ["brief"],
+      properties: {
+        brief: { type: "string", minLength: 3, maxLength: 500 },
+        perType: { type: "integer", minimum: 1, maximum: 8, default: 4 },
+      },
+    });
+    expect(input("quire_search_components")).toMatchObject({
+      properties: {
+        query: { type: "string", maxLength: 200 },
+        trigger: { type: "string", enum: expect.arrayContaining(["hover", "click", "scroll"]) },
+        limit: { type: "integer", minimum: 1, maximum: 50, default: 12 },
+        offset: { type: "integer", minimum: 0, default: 0 },
+      },
+    });
+    expect(input("quire_search_components").required ?? []).toEqual([]);
+    expect(input("quire_get_components").properties.ids).toMatchObject({
+      type: "array",
+      minItems: 1,
+      maxItems: MAX_IDS,
+      items: { type: "string", minLength: 3, maxLength: 160 },
+    });
+    expect(input("quire_get_filters")).toEqual({ type: "object", properties: {} });
+    for (const t of tools) expect(t.outputSchema.additionalProperties).toBe(false);
+  });
+
   it("returns structured content that matches each tool's output schema", async () => {
     const calls: [string, object][] = [
       ["quire_recommend", { brief: "pricing page with a playful toggle and a hover effect on cards" }],
@@ -83,7 +118,8 @@ describe("handleRpc", () => {
       const reply = await tool(name, args);
       expect(reply.result!.isError).toBeUndefined();
       const def = TOOLS.find((t) => t.name === name)!;
-      expect(def.output.safeParse(data(reply)).success).toBe(true);
+      const checked = Schema.decodeUnknownResult(def.output, { onExcessProperty: "error" })(data(reply));
+      expect(Result.isSuccess(checked)).toBe(true);
       expect(JSON.parse(reply.result!.content![0].text)).toEqual(data(reply));
     }
   });

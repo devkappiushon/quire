@@ -2,14 +2,14 @@ import "server-only";
 import { fetchText } from "./net";
 import { libraryRev } from "./catalog";
 import type { CatalogComponent } from "./catalog/schema";
-import type { RegistryItem } from "./catalog/registry";
+import { registrySourceFromJson } from "./catalog/registry";
 
 export type SourceFile = { path: string; content: string; truncated?: boolean };
 type SourceResult = {
   from: string;
   files: SourceFile[];
-  dependencies?: string[];
-  registryDependencies?: string[];
+  dependencies?: readonly string[];
+  registryDependencies?: readonly string[];
 };
 
 const MAX_FILE = 40_000;
@@ -31,23 +31,17 @@ function clip(files: SourceFile[]) {
 async function fromRegistry(url: string): Promise<SourceResult | null> {
   const r = await fetchText(url, { accept: "application/json", timeout: 8000 });
   if (!r) return null;
-  try {
-    const item = JSON.parse(r.text) as RegistryItem;
-    const files: SourceFile[] = (item.files ?? []).flatMap((f) =>
-      typeof f === "object" && typeof f.content === "string"
-        ? [{ path: f.target || f.path || "", content: f.content }]
-        : [],
-    );
-    if (!files.length) return null;
-    return {
-      from: url,
-      files: clip(files),
-      dependencies: item.dependencies,
-      registryDependencies: item.registryDependencies,
-    };
-  } catch {
-    return null;
-  }
+  const item = registrySourceFromJson(r.text);
+  const files: SourceFile[] = (item?.files ?? []).flatMap((f) =>
+    typeof f === "object" && f.content !== undefined ? [{ path: f.target || f.path || "", content: f.content }] : [],
+  );
+  if (!item || !files.length) return null;
+  return {
+    from: url,
+    files: clip(files),
+    dependencies: item.dependencies,
+    registryDependencies: item.registryDependencies,
+  };
 }
 
 const REV = /^[0-9a-f]{40}$/;

@@ -254,8 +254,9 @@ saved bookmarks, `/app/types/<old>` and the MCP `type` argument all resolve to t
 ## Effect on the server
 
 Quire's server code moves to [Effect](https://effect.website) 4 one step at a time. Code that has moved follows
-these rules; code that has not (`lib/net.ts`, `lib/rateLimit.ts`, `lib/security.ts`, the MCP, the import) is still
-called from Effect routes as plain functions until its step.
+these rules; code that has not (`lib/net.ts`, `lib/rateLimit.ts`, `lib/security.ts`, the MCP route, the import) is
+still called from Effect routes as plain functions until its step. Data that comes from outside Quire is already
+checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-boundaries)).
 
 - Behaviour lives in services: a `Context.Service` class with a static `layer`. A service gets what it needs from
   other services (`yield* ServerConfig`, `yield* HttpClient.HttpClient`), never from `process.env` or the global
@@ -290,6 +291,50 @@ called from Effect routes as plain functions until its step.
 - `effect/http` is marked unstable in Effect 4, so its API may change in a minor release. `effect` and
   `@effect/vitest` are pinned to one exact version and move together.
 
+## Schema at the boundaries
+
+Effect Schema checks data where it enters Quire from outside Quire's control, and nowhere else:
+
+- MCP tool arguments. The input schemas in `lib/mcpTools.ts` check every `tools/call` and produce the JSON Schema in
+  `tools/list`.
+- The JSON of a library's shadcn registry (`lib/catalog/registry.ts`), which `/api/import` and
+  `quire_get_component_source` read.
+- The generated catalog (`lib/catalog/schema.ts`).
+
+Code behind those checks uses the types the schemas give (`typeof X.Type`) and does not check again.
+
+- The catalog is checked when it is built and in the tests, not when the server starts. `scripts/build-catalog.ts`
+  decodes the JSON it is about to write, with unknown properties as errors, and `lib/catalog/schema.test.ts` decodes
+  the committed `data.json` the same way. Decoding 600 components takes about 13 ms, which every new server instance
+  would pay for a file that cannot change after the build. The catalog types are `Types.DeepMutable` of the schema,
+  because the gallery sorts and copies them in place.
+- Registry JSON is written by third parties and is often loose. A field with the wrong shape reads as absent
+  (`loose` in `lib/catalog/registry.ts`), and `decodeRegistry` drops an item that does not decode instead of
+  refusing the whole registry.
+- The browser gets no Effect code. Client files import the catalog types with `import type`, so no schema value
+  reaches a client bundle, and `bun run check:bundle` fails when a file under `.next/static` holds Effect code (it
+  looks for Effect's `~effect/` marker). CI runs it after the build. For the same reason, the shape checks that run
+  in the browser, such as `lib/libraryShape.ts`, stay hand-written.
+- The JSON Schema in `tools/list` is built from the Effect schemas when an instance serves its first `tools/list`,
+  then kept. A test pins the limits and defaults that agents see. These choices keep that JSON Schema plain and
+  exact:
+  - Limits sit on the raw string and the trim comes after them (`text()` in `lib/mcpTools.ts`), because JSON Schema
+    describes the value before decoding. The decoded side checks the minimum again after the trim.
+  - Effect publishes `isMinLength(n)` as `minLength: ceil(n / 2)`, because JavaScript counts UTF-16 units and JSON
+    Schema counts characters. The two differ only for characters such as emoji, so a `toJsonSchema` override
+    publishes `n`.
+  - A default uses `withDecodingDefaultKey` without `optionalKey`, so the decoded value is never `undefined`.
+  - Numbers in the output schemas are `Schema.Finite`. `Schema.Number` also accepts `NaN` and `Infinity` and
+    publishes them as strings.
+  - A tool without arguments takes `Schema.Record(Schema.String, Schema.Unknown)`, published as
+    `{"type":"object","properties":{}}`. An empty `Schema.Struct({})` publishes `{"not":{"type":"null"}}`, which
+    clients do not read as an object.
+- Cost, measured on 2026-12-29 against `main` with 8 fresh `next start` runs each: warm MCP calls are as fast as
+  before. The first MCP call a new instance serves takes about 8 ms longer, because about 300 KB of Effect replaces
+  150 KB of Zod in the route, and its first `tools/list` takes about 5 ms longer, because it builds the JSON Schemas
+  then. `/api/source` and `/api/import` now load the same Effect code, which is small next to the GitHub and
+  registry requests they make.
+
 ## The MCP and the network
 
 - `/api/mcp` is a Model Context Protocol server over Streamable HTTP, written without an SDK. It answers
@@ -298,7 +343,7 @@ called from Effect routes as plain functions until its step.
 - The server keeps no SDK because it is stateless and small, and because its limits (body size, batch size, source
   reads per batch) sit in the route, where an SDK transport would hide them. It follows the Anthropic `mcp-builder`
   and `build-mcp-server` skills instead: tool names carry the `quire_` prefix so they do not clash with other
-  servers, Zod schemas in `lib/mcpTools.ts` produce both the JSON Schema in `tools/list` and the argument check,
+  servers, Effect schemas in `lib/mcpTools.ts` produce both the JSON Schema in `tools/list` and the argument check,
   and the output schemas in `lib/mcpShapes.ts` describe `structuredContent`. A test checks every tool's result
   against its output schema.
 - The tool names before the prefix stay callable as aliases (`legacy` in `lib/mcpTools.ts`) because prompts copied

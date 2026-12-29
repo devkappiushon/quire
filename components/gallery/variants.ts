@@ -1,4 +1,4 @@
-import { type LiveVariant } from "@/lib/catalog/schema";
+import type { LiveVariant } from "@/lib/catalog/schema";
 import type { Picked } from "@/components/gallery/types";
 
 export function variantQuery(groups: LiveVariant[] | undefined, picked: Picked = {}) {

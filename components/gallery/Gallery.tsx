@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type CatalogLibrary } from "@/lib/catalog/schema";
+import type { CatalogLibrary } from "@/lib/catalog/schema";
 import { type GalleryItem } from "@/lib/useCatalog";
 import { typeById } from "@/lib/types";
 import { triggerById } from "@/lib/motion";
