@@ -5,7 +5,7 @@ import { runRoute } from "@/lib/effect/runtime";
 import { ServerConfig } from "@/lib/effect/serverConfig";
 import { isAdmin, parseRequest } from "@/lib/imports";
 import { orTooMany, RateLimit } from "@/lib/rateLimit";
-import { suspicious } from "@/lib/security";
+import { suspicious } from "@/lib/effect/log";
 import { importLibrary } from "@/workflows/import-library";
 
 export const runtime = "nodejs";

@@ -279,7 +279,8 @@ checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-bounda
   `runCaptureRoute` in `lib/capture.ts` adds `Capture` and `FetchHttpClient` for `/api/status` and
   `/api/capture`; `runSourceRoute` in `lib/source.ts` adds `Source`, which needs the catalog, for `/api/source`;
   `githubRuntime` in `lib/github.ts` adds `GitHub` and `FetchHttpClient` for the import workflow's steps.
-  `/api/mcp` runs on no runtime yet (see the rate limit section). A server process builds a layer that several
+  `/api/mcp` runs on no runtime and loads no Effect code (see [The MCP and the network](#the-mcp-and-the-network)).
+  A server process builds a layer that several
   runtimes name once, through the shared memo map, so every route on a runtime counts against the same `RateLimit`.
   A new service
   joins the runtime of the routes that use it, and the core only when every route needs it.
@@ -290,7 +291,8 @@ checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-bounda
   (`Schema.TaggedError`) that the route turns into its own status first, as `/api/capture` does with a 502.
 - Server code logs with `logWarning` and `logError` from `lib/effect/log.ts`. Each entry is one JSON line,
   `{"message":...,"level":"WARN","timestamp":...,"annotations":{...}}`, written through Effect's `Console`:
-  warnings with `console.warn` and errors with `console.error`, so Vercel shows their level. It does not use
+  warnings with `console.warn` and errors with `console.error`, so Vercel shows their level. `lib/logLine.ts`
+  builds the line, so code that runs without Effect, such as the `/api/mcp` limiter, writes the same one. It does not use
   `effect/Logger`. `effect/Logger` and `effect/ConfigProvider` import `FileSystem` (for their file logger and file
   provider), and `FileSystem` brings Stream, Channel, Sink, Queue and PubSub. Turbopack keeps a module whole
   (`turbopackModuleFragments`, which would split it, is still in development), so every route evaluated that code
@@ -317,8 +319,8 @@ checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-bounda
 
 Effect Schema checks data where it enters Quire from outside Quire's control, and nowhere else:
 
-- MCP tool arguments. The input schemas in `lib/mcpTools.ts` check every `tools/call` and produce the JSON Schema in
-  `tools/list`.
+- MCP tool arguments. The input schemas in `lib/mcpSchemas.ts` produce the JSON Schema in `tools/list`, and
+  `/api/mcp` checks every `tools/call` against that JSON Schema (see below).
 - The JSON of a library's shadcn registry (`lib/catalog/registry.ts`), which `/api/import` and
   `quire_get_component_source` read.
 - The generated catalog (`lib/catalog/schema.ts`).
@@ -337,10 +339,11 @@ Code behind those checks uses the types the schemas give (`typeof X.Type`) and d
   reaches a client bundle, and `bun run check:bundle` fails when a file under `.next/static` holds Effect code (it
   looks for Effect's `~effect/` marker). CI runs it after the build. For the same reason, the shape checks that run
   in the browser, such as `lib/libraryShape.ts`, stay hand-written.
-- The JSON Schema in `tools/list` is built from the Effect schemas when an instance serves its first `tools/list`,
-  then kept. A test pins the limits and defaults that agents see. These choices keep that JSON Schema plain and
-  exact:
-  - Limits sit on the raw string and the trim comes after them (`text()` in `lib/mcpTools.ts`), because JSON Schema
+- The JSON Schema in `tools/list` is built from the Effect schemas by `bun run mcp:tools`, which writes
+  `lib/mcpToolList.json`, and the route serves that file. A test fails when the file differs from what the schemas
+  give, so a change to a tool's name, text or schema needs `bun run mcp:tools`. Another test pins the limits and
+  defaults that agents see. These choices keep that JSON Schema plain and exact:
+  - Limits sit on the raw string and the trim comes after them (`text()` in `lib/mcpSchemas.ts`), because JSON Schema
     describes the value before decoding. The decoded side checks the minimum again after the trim.
   - Effect publishes `isMinLength(n)` as `minLength: ceil(n / 2)`, because JavaScript counts UTF-16 units and JSON
     Schema counts characters. The two differ only for characters such as emoji, so a `toJsonSchema` override
@@ -351,11 +354,20 @@ Code behind those checks uses the types the schemas give (`typeof X.Type`) and d
   - A tool without arguments takes `Schema.Record(Schema.String, Schema.Unknown)`, published as
     `{"type":"object","properties":{}}`. An empty `Schema.Struct({})` publishes `{"not":{"type":"null"}}`, which
     clients do not read as an object.
-- Cost, measured on 2026-12-29 against `main` with 8 fresh `next start` runs each: warm MCP calls are as fast as
-  before. The first MCP call a new instance serves takes about 8 ms longer, because about 300 KB of Effect replaces
-  150 KB of Zod in the route, and its first `tools/list` takes about 5 ms longer, because it builds the JSON Schemas
-  then. `/api/source` and `/api/import` now load the same Effect code, which is small next to the GitHub and
-  registry requests they make.
+- `/api/mcp` checks arguments without Effect. `lib/mcpArgs.ts` reads the part of JSON Schema the tools use
+  (objects with required keys and defaults, strings with lengths or an `enum`, integers with bounds, arrays with an
+  item count) and trims every string that is not an `enum`, as `text()` does. A test runs it and the Effect
+  decoder on some 450 arguments, valid and not, and requires the same answer and the same decoded value, so a
+  schema the checker cannot read, or a rule it reads differently, fails there. Its error messages are its own
+  (`brief: Missing key`), not Effect's.
+- Why: loading Effect and the tool schemas was about 20 of the 45 ms of the first MCP call a new instance served.
+  Measured on 2026-12-29 with 8 fresh `next start` runs each, a route that loads only the catalog answers its first
+  request in about 13 ms, and one that loads the MCP tools in about 32 ms. Without Effect on its path, the first
+  MCP call went from 45 to 18 ms, the first `tools/list` from 9.3 to 4.0 ms, and the route loads 290 KB less.
+  `bun run check:bundle` fails when a file `/api/mcp` loads on its first request holds Effect code. The output
+  schemas in `lib/mcpShapes.ts` stay Effect schemas: they only feed `tools/list` and the tests, and the code that
+  builds results (`lib/mcpCards.ts`, `lib/mcpTools.ts`) imports their types with `import type`.
+- `/api/source` and `/api/import` load Effect, which is small next to the GitHub and registry requests they make.
 
 ## The MCP and the network
 
@@ -365,9 +377,17 @@ Code behind those checks uses the types the schemas give (`typeof X.Type`) and d
 - The server keeps no SDK because it is stateless and small, and because its limits (body size, batch size, source
   reads per batch) sit in the route, where an SDK transport would hide them. It follows the Anthropic `mcp-builder`
   and `build-mcp-server` skills instead: tool names carry the `quire_` prefix so they do not clash with other
-  servers, Effect schemas in `lib/mcpTools.ts` produce both the JSON Schema in `tools/list` and the argument check,
-  and the output schemas in `lib/mcpShapes.ts` describe `structuredContent`. A test checks every tool's result
-  against its output schema.
+  servers, Effect schemas in `lib/mcpSchemas.ts` produce the JSON Schema in `tools/list`, which also drives the
+  argument check, and the output schemas in `lib/mcpShapes.ts` describe `structuredContent`. A test checks every
+  tool's result against its output schema.
+- It also keeps no Effect server. Measured on 2026-12-29 with 8 fresh `next start` runs each, Effect's own MCP
+  server (`McpServer.layerHttpRequestScoped` from `effect/ai`, with the same tools) answered the first call a new
+  instance served in 107 ms against 46 ms, a warm search in 3.4 ms against 2.5 ms, and loaded 375 KB more. In Effect
+  4.2.2 it serves `2026-07-28` without sessions but the older versions only with sessions, which live in one
+  instance's memory, so on Vercel a client on an older version would lose its session to the next instance. The
+  same holds for the other routes: `/api/client-error` served through `HttpApi` and `HttpRouter.toWebHandler`
+  answered its first request in 51 ms against 32 ms and a warm one in 1.33 ms against 1.15 ms, so the routes stay
+  plain Next.js handlers.
 - The tool names before the prefix stay callable as aliases (`legacy` in `lib/mcpTools.ts`) because prompts copied
   from the site and installed skills still use them. `tools/list` shows only the new names.
 - It is dual-era: `initialize` serves the legacy versions, and a request with
@@ -396,8 +416,15 @@ Code behind those checks uses the types the schemas give (`typeof X.Type`) and d
 - `quire_get_component_source` loads `lib/source.ts` (the `Source` service, its runtime and the network code) with
   a dynamic `import()` on its first call. The other tools never need it. With a static import, the first MCP call
   on a new server instance took about 6 ms longer than on `main` (52 ms against 47 ms, median of 8 runs with `next
-  start`); with the dynamic one it is within noise (51 ms against 50 ms). The route
-  refuses a body over 256 KB from `Content-Length` first and stops reading at that size.
+  start`); with the dynamic one it is within noise (51 ms against 50 ms). It is still the only way Effect reaches
+  `/api/mcp`. The route refuses a body over 256 KB from `Content-Length` first and stops reading at that size.
+- Search (`search` in `lib/catalog/index.ts`) keeps each component's lowercased title, name, tags and text after the
+  first search that reaches it, and breaks ties in score by title with `compareTitles` instead of `localeCompare`.
+  The first `localeCompare` loads ICU's collation data, about 5 ms on a new instance, and every call after it is
+  slower than a plain comparison. `compareTitles` compares lowercased titles and puts a lowercase title before the
+  same title in capitals, which is what `localeCompare` does for the catalog's titles; a test checks every pair of
+  them. A title with accented letters could sort differently, and the test would say so. Measured on 2026-12-29
+  with `next start`, a warm search went from 2.6 to 2.1 ms and the first MCP call from 44 to 40 ms.
 - `lib/capture.ts` is off unless both `QUIRE_CAPTURE_URL` and `QUIRE_CAPTURE_TOKEN` are set.
 
 ## Security
@@ -408,23 +435,24 @@ Code behind those checks uses the types the schemas give (`typeof X.Type`) and d
   `Origin` from another host). `POST /api/capture` uses it. Clients that send neither header, such as
   scripts, still work. `/api/mcp` stays open to every origin (`*`) because MCP
   clients call it from anywhere; it is read-only and uses no cookies.
-- The `RateLimit` service (`lib/rateLimit.ts`) counts in memory, one fixed window per route and client, and reads
-  the time from Effect's `Clock`. Each function instance keeps its own count, so the limit is approximate. Quire
+- The `RateLimit` service (`lib/rateLimit.ts`) counts in memory with the limiter in `lib/limiter.ts`, one fixed
+  window per route and client, and reads the time from Effect's `Clock`. Each function instance keeps its own count, so the limit is approximate. Quire
   keeps no database, so there is nothing to share the count. A refused call fails with `RateLimited`, and the
   route's `orTooMany(headers)` turns that into a 429 with `Retry-After`. A check costs about 2 µs on a warm
   instance.
-- `/api/mcp` checks its limit with `limitOutsideRuntime("mcp", CORS)`: the same counter, client address and log
-  line, run without Effect, with a count of its own and the CORS headers on its 429. On the server runtime, the
-  first call a new instance served took about 3 ms longer (building the layers, 2.1 ms, and the first fiber,
-  0.7 ms), and nothing else on that route needs the runtime yet. Step 4 measures moving the whole route.
+- `/api/mcp` checks its limit with `limitOutsideRuntime("mcp", CORS)` from `lib/limiter.ts`: the same counter,
+  client address and log line, run without Effect, with a count of its own and the CORS headers on its 429. It
+  reads `QUIRE_PROXY_SECRET` from `process.env` itself, because `ServerConfig` is an Effect service and the route
+  loads no Effect. On the server runtime, the first call a new instance served took about 3 ms longer (building the
+  layers, 2.1 ms, and the first fiber, 0.7 ms).
 - quire.fyi is proxied by Cloudflare in front of Vercel, so Vercel sees a Cloudflare address as the client.
   A Cloudflare Transform Rule adds the `x-quire-proxy` header with the value of `QUIRE_PROXY_SECRET`. Only
   requests that carry it have their `cf-connecting-ip` trusted; anyone else can forge that header by calling
   the Vercel URL directly. Without the secret, the client is `x-real-ip`, which Vercel sets. `RateLimit` reads the
   secret from `ServerConfig` once, when its layer is built.
 - Refused requests (rate limit, cross-site, a missing admin token) are logged with `suspicious` from
-  `lib/security.ts` (`suspiciousLine` outside the runtime): one JSON warning whose annotations hold
-  `kind: "security"`, the reason, the route and the client, such as
+  `lib/effect/log.ts` (`suspiciousLine` from `lib/security.ts` outside the runtime): one JSON warning whose
+  annotations hold `kind: "security"`, the reason, the route and the client, such as
   `{"message":"rate-limited","level":"WARN",...,"annotations":{"kind":"security","route":"mcp",...}}`. Vercel
   runtime logs keep them (one hour on Hobby); search for `"kind":"security"`.
 - `next.config.ts` sets the headers for every response, static files included, because Vercel applies them to

@@ -1,5 +1,5 @@
 import "server-only";
-import { logLine, logWarning } from "@/lib/effect/log";
+import { logLine } from "./logLine";
 
 export type Suspicious = {
   readonly reason: string;
@@ -8,11 +8,10 @@ export type Suspicious = {
   readonly detail?: string;
 };
 
-const annotations = (event: Suspicious) => ({ kind: "security", ...event });
+export const securityFields = (event: Suspicious) => ({ kind: "security", ...event });
 
-export const suspicious = (event: Suspicious) => logWarning(event.reason, annotations(event));
-
-export const suspiciousLine = (event: Suspicious, at: number) => logLine("WARN", event.reason, annotations(event), at);
+export const suspiciousLine = (event: Suspicious, at: number) =>
+  logLine("WARN", event.reason, securityFields(event), at);
 
 export function isCrossSite(req: Request) {
   const site = req.headers.get("sec-fetch-site");

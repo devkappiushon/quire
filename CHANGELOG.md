@@ -23,6 +23,14 @@ cut.
 
 ### Changed
 
+- The MCP answers faster on a new server instance. `/api/mcp` no longer loads Effect: the tool list is generated
+  from the Effect schemas into `lib/mcpToolList.json` (`bun run mcp:tools`), and a small checker applies its JSON
+  Schema to each call, with a test that holds it to the same answers as Effect Schema. The first call a new instance
+  serves went from about 45 to 18 ms and its first `tools/list` from 9 to 4 ms. Search keeps each component's
+  lowercased text and breaks ties by title without ICU, so a warm search went from 2.6 to 2.1 ms. Errors in the
+  arguments now read like `brief: Missing key`, and the `tech` filter's description names examples and points to
+  `quire_get_filters` instead of listing every value. Effect's own MCP server and `HttpApi` were measured for the
+  same routes and were slower, so the routes stay plain Next.js handlers.
 - Reading a component's code, in the detail drawer and with `quire_get_component_source`, fetches its files at the
   same time. On quire.fyi the first read of a six-file component went from about 820 ms to 280 ms, and a repeat read
   comes from Vercel's CDN in about 80 ms. A request
