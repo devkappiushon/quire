@@ -570,7 +570,8 @@ UI and Headless UI).
   Node before); without them, about 1.1 s (about 5 s before). The output is the same file.
 - The scripts import each Effect module by its path (`effect/Effect`, `@effect/platform-bun/BunServices`), not
   from a package index. Bun runs them without a bundler, so an index evaluates every module it re-exports. With
-  the indexes a script took about 260 ms to start; with the paths, about 170 ms (Bun alone takes about 10 ms).
+  the indexes a script took about 260 ms to start; with the paths, about 170 ms (the scripts took about 15 ms
+  before Effect).
   Most of what is left is `effect/cli`, which loads `Schema` and `Config`. A build or an import that does any
   work more than pays that back; an import that stops in `discover` takes about 0.15 s longer than before.
 - The import runs the catalog step in its own process and reads `imported.json` from disk, so the source that
