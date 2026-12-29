@@ -254,7 +254,7 @@ saved bookmarks, `/app/types/<old>` and the MCP `type` argument all resolve to t
 ## Effect on the server
 
 Quire's server code moves to [Effect](https://effect.website) 4 one step at a time. Code that has moved follows
-these rules; code that has not (`lib/net.ts`, `lib/rateLimit.ts`, `lib/security.ts`, the MCP route, the import) is
+these rules; code that has not (`lib/rateLimit.ts`, `lib/security.ts`, `lib/github.ts`, the MCP protocol handler) is
 still called from Effect routes as plain functions until its step. Data that comes from outside Quire is already
 checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-boundaries)).
 
@@ -266,9 +266,14 @@ checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-bounda
   a bad value never takes every route down. `NEXT_PUBLIC_*` flags stay in `lib/features.ts`, because Next.js inlines
   them at build time; a layer that depends on one takes it as an argument (`Capture.layerFor(userAdds)`), and its
   `layer` passes the built value.
-- `lib/effect/runtime.ts` is the composition root. `ServerLayer` merges every service with `FetchHttpClient` and
-  the logger, and one `ManagedRuntime` (`serverRuntime`) serves every route. A new service joins `ServerLayer`
-  there.
+- `lib/effect/runtime.ts` holds the core: `ServerLayer` (`ServerConfig`, `Net` with its `Transport`, and the
+  logger), one `Layer.MemoMap` that every runtime shares, and `routeRunner`. Next.js bundles each route on its own,
+  and a route loads all the code its runtime's layer names, so each kind of route runs on the smallest runtime
+  that has the services it uses: `runRoute` (the core) for `/api/client-error`, `/api/meta` and `/api/import`;
+  `runCaptureRoute` in `lib/capture.ts` adds `Capture` and `FetchHttpClient` for `/api/status` and
+  `/api/capture`; `runSourceRoute` in `lib/source.ts` adds `Source`, which needs the catalog, for `/api/source`.
+  A server process builds a layer that several runtimes name once, through the shared memo map. A new service
+  joins the runtime of the routes that use it, and the core only when every route needs it.
 - A route handler stays a plain `export async function`, because Next.js reads it, and runs its body with
   `runRoute(name, effect)`. `runRoute` turns any failure or defect the body did not handle into a logged
   `500 {"error":"internal"}`. It adds no tracing span: with no exporter configured, a span per request only costs
@@ -279,7 +284,8 @@ checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-bounda
 - Read a service with `yield* Service` inside `Effect.gen`, not `Service.use(...)`: ESLint's React hooks rule
   reads any `.use` call as a hook.
 - Tests use `@effect/vitest`. `it.effect` swaps in a `TestConsole` and a `TestClock`, so a test reads logs with
-  `TestConsole`, not a spy on `console`. A fake `HttpClient` is a layer made with `HttpClient.make`.
+  `TestConsole`, not a spy on `console`, and moves time for caches and time limits with `TestClock.adjust`. A fake
+  `HttpClient` is a layer made with `HttpClient.make`, and a fake `Transport` one made with `Transport.of`.
 - `bun run check:effect` runs the Effect language service diagnostics (floating effects, missing services or
   errors, Effect 3 APIs) over the project, and CI runs it after the type check. Editors get the same diagnostics
   through the plugin in `tsconfig.json` when they use the workspace TypeScript.
@@ -351,19 +357,30 @@ Code behind those checks uses the types the schemas give (`typeof X.Type`) and d
 - It is dual-era: `initialize` serves the legacy versions, and a request with
   `io.modelcontextprotocol/protocolVersion` in `_meta` is served as `2026-07-28`, which has no handshake. Quire
   never had sessions, so both eras run the same code; only the result envelope differs (`_meta` server info).
-- `lib/net.ts` fetches user-supplied URLs without reaching private network addresses, checking every redirect
-  hop and capping the size. `QUIRE_SKIP_DNS_CHECK=1` turns the check off for sandboxes without DNS; never set
-  it in production.
-- The request itself goes through `pinnedFetch` in `lib/pinned.ts`, which is `node:https` with its own DNS
-  lookup. The lookup refuses a private address at connection time, so a name cannot answer a public address to
-  `safeUrl` and a private one to the request (DNS rebinding). Global `fetch` has no place for a lookup without
-  the `undici` package, which is why this path does not use it.
+- `lib/net.ts` is the `Net` service. `safeUrl` checks a link a person supplied: http or https, no credentials, no
+  localhost, and every address its name resolves to is public. `fetchText` fetches a page: it checks the shape of
+  every redirect hop again (a private IP literal stops it), caps the size and gives each hop a time limit with
+  `Effect.timeoutOrElse`. The limit interrupts the request, and `Effect.tryPromise` passes the interruption to the
+  socket through an `AbortSignal`. Failures are typed: `UnsafeUrl`, and `FetchFailed` with a `reason` (unsafe,
+  network, timeout, status, redirect or body).
+- `Transport` is the one part that touches the network: `resolve` (DNS) and `send` (one request through
+  `pinnedFetch` in `lib/pinned.ts`). `pinnedFetch` is `node:https` with its own DNS lookup, which refuses a private
+  address when the connection is made, so a name cannot answer a public address to a check and a private one to
+  the request (DNS rebinding). That is why `fetchText` does not look a host name up itself: each request resolves
+  the name once, where it counts. Global `fetch` has no place for a lookup without the `undici` package, which is
+  why this path does not use it. Tests give `Net` a fake `Transport`, so they need no DNS or network.
+- `QUIRE_SKIP_DNS_CHECK=1`, read by `ServerConfig`, turns the address checks off for sandboxes without DNS; never
+  set it in production.
 - `quire_get_component_source` reads GitHub at the commit in the library's `rev` in `lib/catalog/data.json`, not at
   `HEAD` and not from the library's live registry. `scripts/build-catalog.ts` writes `rev` from the checkout it
   read, so agents get the code that was in the repository when the catalog was built and reviewed. A catalog
   entry with no `rev` falls back to the registry and `HEAD`.
 - One MCP request is one unit of the `mcp` limit plus one for each further call in its batch, and a batch holds
-  at most five `quire_get_component_source` calls, because each one makes up to six requests to GitHub. The route
+  at most five `quire_get_component_source` calls, because each one makes up to six requests to GitHub.
+- `quire_get_component_source` loads `lib/source.ts` (the `Source` service, its runtime and the network code) with
+  a dynamic `import()` on its first call. The other tools never need it. With a static import, the first MCP call
+  on a new server instance took about 6 ms longer than on `main` (52 ms against 47 ms, median of 8 runs with `next
+  start`); with the dynamic one it is within noise (51 ms against 50 ms). The route
   refuses a body over 256 KB from `Content-Length` first and stops reading at that size.
 - `lib/capture.ts` is off unless both `QUIRE_CAPTURE_URL` and `QUIRE_CAPTURE_TOKEN` are set.
 
@@ -453,8 +470,23 @@ index, hosted on GitHub and referenced by the site, or at the conventional path 
 page under its path grouped by the headings above them, then `sitemap.xml`. Counters such as "Inputs (6)" are
 dropped from headings, and "New releases" style headings that repeat items lose to the first real category.
 
-`lib/source.ts` reads a component's source from the live shadcn registry item first (JSON with every file
-inline), then from the files in the site's GitHub repo.
+`lib/source.ts` is the `Source` service. It reads a component's files from GitHub at the library's `rev`, or, for
+an entry with no `rev`, from the live shadcn registry item first (JSON with every file inline) and then from
+GitHub at `HEAD`:
+
+- The files of one component are fetched at the same time, and come back in catalog order. A `Semaphore` keeps at
+  most 16 requests in flight per server instance. Measured on 2026-12-29 with `next start` against GitHub (files
+  already in GitHub's cache), a six-file component went from 370 ms to 80 ms (median of 12) and a one-file
+  component stayed at about 65 ms.
+- A request that failed in a way that may pass (network error, a body cut off, a 5xx) is tried once more at once.
+  A timeout is not, because it already took 8 seconds.
+- `Cache` keeps each component's answer for an hour, an empty one too, and gives requests that ask for the same
+  component at the same time one shared read. When a request failed in a way that may pass (a timeout and a 429
+  count too), the answer is kept for one minute only.
+- `/api/source` sends a full answer with `s-maxage=86400, stale-while-revalidate=604800`, so Vercel's CDN answers
+  the next reader of the same component without running the function. Vercel drops that copy on the next deploy,
+  and the catalog, and so every `rev`, only changes with a deploy. An answer kept for one minute goes out as
+  `private, max-age=60`, which the CDN does not keep.
 
 ## Curated catalog sources
 

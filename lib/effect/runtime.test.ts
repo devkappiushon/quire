@@ -1,8 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Layer, Logger } from "effect";
+import { ConfigProvider, Effect, Exit, Layer, Logger, Option } from "effect";
 import { TestConsole } from "effect/testing";
-import { Capture } from "@/lib/capture";
+import { Capture, runCaptureRoute } from "@/lib/capture";
 import { LoggerLayer, recoverRoute, runRoute } from "@/lib/effect/runtime";
+import { Net } from "@/lib/net";
+import { runSourceRoute, Source } from "@/lib/source";
 
 const collect = () => {
   const lines: Array<{ level: string; message: unknown }> = [];
@@ -59,14 +61,36 @@ describe("LoggerLayer", () => {
   });
 });
 
-describe("runRoute", () => {
-  it("runs a route on the server runtime with every server service", async () => {
+describe("route runtimes", () => {
+  it("runs a route on the server runtime with the network checks", async () => {
     const response = await runRoute(
+      "GET /api/meta",
+      Effect.gen(function* () {
+        const refused = yield* Effect.exit((yield* Net).safeUrl("file:///etc/passwd"));
+        return Response.json({ refused: Exit.isFailure(refused) });
+      }),
+    );
+    assert.deepStrictEqual(await response.json(), { refused: true });
+  });
+
+  it("runs the capture routes on a runtime that adds the capture service", async () => {
+    const response = await runCaptureRoute(
       "GET /api/status",
       Effect.gen(function* () {
         return Response.json({ capture: (yield* Capture).enabled });
       }),
     );
     assert.deepStrictEqual(await response.json(), { capture: false });
+  });
+
+  it("runs the source routes on a runtime that adds the source reader", async () => {
+    const response = await runSourceRoute(
+      "GET /api/source",
+      Effect.gen(function* () {
+        const { source, settled } = yield* (yield* Source).read("no/such-component");
+        return Response.json({ found: Option.isSome(source), settled });
+      }),
+    );
+    assert.deepStrictEqual(await response.json(), { found: false, settled: true });
   });
 });

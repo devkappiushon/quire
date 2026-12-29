@@ -12,6 +12,8 @@ export const catalog: Catalog = {
     return engine ? { ...c, engine } : c;
   }),
 };
+const componentsById = new Map(catalog.components.map((c) => [c.id, c]));
+export const componentById = (id: string) => componentsById.get(id);
 export const libraries: CatalogLibrary[] = catalog.libraries;
 const libraryById = new Map(libraries.map((l) => [l.id, l]));
 export const libraryRev = (c: CatalogComponent) => libraryById.get(c.library)?.rev;

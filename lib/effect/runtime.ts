@@ -1,7 +1,6 @@
 import "server-only";
 import { Cause, Config, Effect, Layer, Logger, ManagedRuntime } from "effect";
-import { FetchHttpClient } from "effect/http";
-import { Capture } from "@/lib/capture";
+import { Net, Transport } from "@/lib/net";
 import { ServerConfig } from "./serverConfig";
 
 export const LoggerLayer = Layer.unwrap(
@@ -11,13 +10,15 @@ export const LoggerLayer = Layer.unwrap(
   }),
 );
 
-const BaseLayer = Layer.mergeAll(ServerConfig.layer, FetchHttpClient.layer);
-
-export const ServerLayer = Layer.mergeAll(Capture.layer.pipe(Layer.provide(BaseLayer)), BaseLayer, LoggerLayer);
+export const ServerLayer = Layer.mergeAll(Net.layer.pipe(Layer.provide(Transport.layer)), LoggerLayer).pipe(
+  Layer.provideMerge(ServerConfig.layer),
+);
 
 export type ServerServices = Layer.Success<typeof ServerLayer>;
 
-export const serverRuntime = ManagedRuntime.make(ServerLayer);
+export const memoMap = Layer.makeMemoMapUnsafe();
+
+export const serverRuntime = ManagedRuntime.make(ServerLayer, { memoMap });
 
 export const internalError = () => Response.json({ error: "internal" }, { status: 500 });
 
@@ -28,5 +29,9 @@ export const recoverRoute =
       Effect.catchCause((cause) => Effect.logError(name, Cause.pretty(cause)).pipe(Effect.as(internalError()))),
     );
 
-export const runRoute = <E>(name: string, effect: Effect.Effect<Response, E, ServerServices>) =>
-  serverRuntime.runPromise(effect.pipe(recoverRoute(name)));
+export const routeRunner =
+  <R, ER>(runtime: ManagedRuntime.ManagedRuntime<R, ER>) =>
+  <E>(name: string, effect: Effect.Effect<Response, E, R>) =>
+    runtime.runPromise(effect.pipe(recoverRoute(name)));
+
+export const runRoute = routeRunner(serverRuntime);

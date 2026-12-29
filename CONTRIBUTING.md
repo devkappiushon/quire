@@ -30,8 +30,8 @@ says what each one turns on.
   [docs/architecture.md](docs/architecture.md). `bun run check:comments` fails on a comment, so CI fails too.
 - **Explicit states.** A part of the UI with a few real states keeps them in one value of a named union.
   `lib/useIntro.ts` is the model.
-- **Untrusted links.** Server code that fetches a link a person supplied goes through `fetchText` or `safeUrl` in
-  `lib/net.ts`, never a bare `fetch`.
+- **Untrusted links.** Server code that fetches a link a person supplied goes through the `Net` service in
+  `lib/net.ts` (`fetchText`, `safeUrl`), never a bare `fetch`.
 - **Accessible by default.** What works with a mouse works with the keyboard, focus stays visible, and motion
   respects `prefers-reduced-motion`. The end-to-end tests run axe on every view.
 - **Same look, same behavior.** A refactor does not change what the person sees.

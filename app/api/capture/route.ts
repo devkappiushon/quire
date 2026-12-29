@@ -1,7 +1,6 @@
 import { Effect, Option, Schema } from "effect";
-import { Capture } from "@/lib/capture";
-import { runRoute } from "@/lib/effect/runtime";
-import { safeUrl } from "@/lib/net";
+import { Capture, runCaptureRoute } from "@/lib/capture";
+import { Net } from "@/lib/net";
 import { clientAddress, rateLimited } from "@/lib/rateLimit";
 import { isCrossSite, logSuspicious } from "@/lib/security";
 
@@ -13,7 +12,7 @@ const CaptureRequest = Schema.Struct({ url: Schema.String });
 const readRequest = Schema.decodeUnknownOption(CaptureRequest);
 
 export async function POST(req: Request) {
-  return runRoute(
+  return runCaptureRoute(
     "POST /api/capture",
     Effect.gen(function* () {
       const capture = yield* Capture;
@@ -25,9 +24,10 @@ export async function POST(req: Request) {
       const limited = rateLimited(req, "capture");
       if (limited) return limited;
       const body = readRequest(yield* Effect.promise(() => req.json().catch(() => null)));
-      const url = Option.isSome(body) ? yield* Effect.promise(() => safeUrl(body.value.url)) : null;
-      if (!url) return Response.json({ error: "bad-url" }, { status: 400 });
-      return yield* capture.shoot(url.href).pipe(
+      const net = yield* Net;
+      const url = Option.isSome(body) ? yield* Effect.option(net.safeUrl(body.value.url)) : Option.none<URL>();
+      if (Option.isNone(url)) return Response.json({ error: "bad-url" }, { status: 400 });
+      return yield* capture.shoot(url.value.href).pipe(
         Effect.map((out) => Response.json(out)),
         Effect.catch((error) =>
           Effect.logWarning("capture failed", error).pipe(

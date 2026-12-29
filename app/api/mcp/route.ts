@@ -1,5 +1,5 @@
 import { handleRpc, MAX_SOURCE_READS, sourceReads, supportedVersion, unsupportedVersion } from "@/lib/mcp";
-import { readCapped } from "@/lib/net";
+import { readCapped } from "@/lib/capped";
 import { rateLimited } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";

@@ -1,7 +1,8 @@
 import "server-only";
-import { Context, Effect, Layer, Option, Schema } from "effect";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import { Context, Effect, Layer, ManagedRuntime, Option, Schema } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { USER_ADDS } from "@/lib/features";
+import { memoMap, routeRunner, ServerLayer } from "@/lib/effect/runtime";
 import { ServerConfig } from "@/lib/effect/serverConfig";
 
 export const Captured = Schema.Struct({ image: Schema.String });
@@ -45,3 +46,10 @@ export class Capture extends Context.Service<
 
   static readonly layer = Capture.layerFor(USER_ADDS);
 }
+
+export const captureRuntime = ManagedRuntime.make(
+  Layer.mergeAll(ServerLayer, Capture.layer.pipe(Layer.provide(Layer.mergeAll(ServerLayer, FetchHttpClient.layer)))),
+  { memoMap },
+);
+
+export const runCaptureRoute = routeRunner(captureRuntime);
