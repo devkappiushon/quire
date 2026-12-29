@@ -34,10 +34,13 @@ export function repoFromHtml(html: string) {
 
 const itemsOf = (reg: Registry | RegistryItem[]) => (Array.isArray(reg) ? reg : (reg.items ?? []));
 
-export function pickRegistry(files: string[], read: (path: string) => string) {
-  const candidates = files
+export const registryCandidates = (files: readonly string[]) =>
+  files
     .filter((f) => /(^|\/)registry\.json$/.test(f) && !/node_modules|\/r\/styles\//.test(f))
     .sort((a, b) => Number(/public\/r\//.test(b)) - Number(/public\/r\//.test(a)) || a.length - b.length);
+
+export function pickRegistry(files: readonly string[], read: (path: string) => string) {
+  const candidates = registryCandidates(files);
   let best: { path: string; items: readonly RegistryItem[]; count: number } | undefined;
   for (const path of candidates) {
     let items: readonly RegistryItem[];
@@ -75,7 +78,7 @@ export function demoStyle(items: readonly RegistryItem[]): "suffix" | "prefix" {
   return prefix > suffix ? "prefix" : "suffix";
 }
 
-export function docsLayout(files: string[], homepage: string, names: string[]) {
+export function docsLayout(files: readonly string[], homepage: string, names: string[]) {
   const base = homepage.replace(/\/$/, "");
   const wanted = new Set(names);
   const hits = files

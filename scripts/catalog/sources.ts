@@ -1,26 +1,21 @@
-import imported from "./imported.json" with { type: "json" };
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
+import { BuildFailed, ROOT } from "./shared.ts";
 
 export type Source = {
   id: string;
   name: string;
   url: string;
   blurb: string;
-  repo?: string;
-  branch?: string;
-  kind: "registry" | "mdx" | "pages" | "manual";
-  path?: string;
+  repo: string;
+  path: string;
   registry?: string;
   fullTitles?: boolean;
-  pattern?: RegExp;
-  live?: string;
   docs: (name: string, category?: string, type?: string) => string;
   item?: (name: string) => string;
   install?: (name: string) => string;
-  variant?: RegExp;
-  prefer?: string[];
   skip?: RegExp;
-  pathHint?: (name: string) => RegExp | undefined;
-  code?: (name: string, category: string) => string[];
   docsPages?: { dir: string; base: string };
 };
 
@@ -52,7 +47,6 @@ const fromImport = (i: Imported): Source => ({
   url: i.url,
   blurb: i.blurb,
   repo: i.repo,
-  kind: "registry",
   path: i.path,
   registry: i.registry,
   fullTitles: i.fullTitles,
@@ -63,16 +57,14 @@ const fromImport = (i: Imported): Source => ({
     i.install ? fill(i.install, n) : shadcnAdd(i.scope ? `@${i.scope}/${n}` : i.item ? fill(i.item, n) : n),
 });
 
-export const SOURCES: Source[] = [
+const CURATED: Source[] = [
   {
     id: "magicui",
     name: "Magic UI",
     url: "https://magicui.design",
     blurb: "Animated components and effects for landing pages.",
     repo: "magicuidesign/magicui",
-    kind: "registry",
     path: "apps/www/public/r/registry.json",
-    live: "https://magicui.design/r/registry.json",
     docs: (n) => `https://magicui.design/docs/components/${n}`,
     item: (n) => `https://magicui.design/r/${n}.json`,
     install: (n) => shadcnAdd(`@magicui/${n}`),
@@ -83,7 +75,6 @@ export const SOURCES: Source[] = [
     url: "https://animate-ui.com",
     blurb: "Animated primitives and components built on Motion.",
     repo: "imskyleen/animate-ui",
-    kind: "registry",
     path: "apps/v1/apps/www/public/r/registry.json",
     docs: (n) =>
       `https://animate-ui.com/docs/${n.replace(/^(components|primitives)-/, "$1/").replace(/^(components|primitives)\/(animate|radix|base|headless|buttons|backgrounds|community|effects|texts)-/, "$1/$2/")}`,
@@ -91,5 +82,20 @@ export const SOURCES: Source[] = [
     install: (n) => shadcnAdd(`@animate-ui/${n}`),
     skip: /^(demo|icons)-/,
   },
-  ...(imported as Imported[]).map(fromImport),
 ];
+
+export const IMPORTED = "scripts/catalog/imported.json";
+
+export const readImported = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const file = path.join(ROOT, IMPORTED);
+  if (!(yield* fs.exists(file))) return [] as Imported[];
+  const text = yield* fs.readFileString(file);
+  return yield* Effect.try({
+    try: () => JSON.parse(text) as Imported[],
+    catch: (cause) => new BuildFailed({ message: `${IMPORTED} is not JSON: ${String(cause)}` }),
+  });
+});
+
+export const loadSources = Effect.map(readImported, (imported) => [...CURATED, ...imported.map(fromImport)]);

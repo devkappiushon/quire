@@ -5,10 +5,10 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const CLI = fileURLToPath(new URL("../import-library.ts", import.meta.url));
-const runCli = (...args: string[]) => spawnSync("node", [CLI, ...args], { encoding: "utf8", timeout: 30000 });
+const runCli = (...args: string[]) => spawnSync("bun", [CLI, ...args], { encoding: "utf8", timeout: 30000 });
 const runCliAsync = (...args: string[]) =>
   new Promise<{ status: number | null; stderr: string }>((resolve) => {
-    const child = spawn("node", [CLI, ...args]);
+    const child = spawn("bun", [CLI, ...args]);
     let stderr = "";
     child.stderr.on("data", (d) => (stderr += d));
     child.on("close", (status) => resolve({ status, stderr }));
@@ -18,13 +18,13 @@ describe("bun run import", () => {
   it("refuses a step name it does not know", () => {
     const r = runCli("--id", "x", "--from", "catlog");
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain('--from "catlog" is not a step');
+    expect(r.stderr).toContain('Invalid value for flag --from: "catlog"');
   });
 
   it("refuses an unknown --until instead of asking for --id", () => {
     const r = runCli("https://example.com", "--until", "recrod");
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain('--until "recrod" is not a step');
+    expect(r.stderr).toContain('Invalid value for flag --until: "recrod"');
   });
 
   it("refuses --from after --until", () => {

@@ -23,6 +23,13 @@ cut.
 
 ### Changed
 
+- The catalog, import and capture scripts are Effect programs that Bun runs. The catalog build reads six libraries
+  at a time and each repository once per run: with the clones cached a full build went from about 1.1 to 0.45 s,
+  and without them from about 5 to 1.1 s, with the same `data.json`. `bun run import` has `--help`, checks the
+  value of every flag, stops with a message when the repository cannot be cloned, and on Ctrl+C also stops the
+  stage server and the capture it started. Each script takes about 170 ms to start, against about 10 ms
+  before, so an import that stops in its first step is about 0.15 s slower. The source kinds that no library used
+  (`mdx`, `pages`, `manual`) are gone.
 - The MCP answers faster on a new server instance. `/api/mcp` no longer loads Effect: the tool list is generated
   from the Effect schemas into `lib/mcpToolList.json` (`bun run mcp:tools`), and a small checker applies its JSON
   Schema to each call, with a test that holds it to the same answers as Effect Schema. The first call a new instance

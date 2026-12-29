@@ -11,8 +11,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
-    "check:effect": "effect-language-service diagnostics --project tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
+    "check:effect": "effect-language-service diagnostics --project tsconfig.json && effect-language-service diagnostics --project scripts/tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -48,6 +48,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@effect/language-service": "^0.87.5",
+    "@effect/platform-bun": "4.2.2",
     "@effect/vitest": "4.2.2",
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
