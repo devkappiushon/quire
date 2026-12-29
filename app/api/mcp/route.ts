@@ -1,6 +1,6 @@
 import { handleRpc, MAX_SOURCE_READS, sourceReads, supportedVersion, unsupportedVersion } from "@/lib/mcp";
 import { readCapped } from "@/lib/capped";
-import { rateLimited } from "@/lib/rateLimit";
+import { limitOutsideRuntime } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,8 +16,10 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...CORS } });
 
+const limit = limitOutsideRuntime("mcp", CORS);
+
 export async function POST(req: Request) {
-  const limited = await rateLimited(req, "mcp", CORS);
+  const limited = limit(req);
   if (limited) return limited;
   const version = req.headers.get("mcp-protocol-version");
   if (version && !supportedVersion(version)) return json(unsupportedVersion(version), 400);
@@ -48,7 +50,7 @@ export async function POST(req: Request) {
       400,
     );
   if (batch.length > 1) {
-    const overBudget = await rateLimited(req, "mcp", CORS, batch.length - 1);
+    const overBudget = limit(req, batch.length - 1);
     if (overBudget) return overBudget;
   }
   const out = (await Promise.all(batch.map((m) => handleRpc(m, ctx)))).filter(Boolean);

@@ -1,7 +1,8 @@
 import { Effect } from "effect";
 import { parseClientError } from "@/lib/clientError";
+import { logError } from "@/lib/effect/log";
 import { runRoute } from "@/lib/effect/runtime";
-import { rateLimited } from "@/lib/rateLimit";
+import { orTooMany, RateLimit } from "@/lib/rateLimit";
 import { isCrossSite } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -11,12 +12,11 @@ export async function POST(req: Request) {
     "POST /api/client-error",
     Effect.gen(function* () {
       if (isCrossSite(req)) return new Response(null, { status: 403 });
-      const limited = rateLimited(req, "write");
-      if (limited) return limited;
+      yield* (yield* RateLimit).take(req, "write");
       const error = parseClientError(yield* Effect.promise(() => req.text()));
       if (!error) return new Response(null, { status: 400 });
-      yield* Effect.logError("client error").pipe(Effect.annotateLogs({ kind: "client-error", ...error }));
+      yield* logError("client error", { kind: "client-error", ...error });
       return new Response(null, { status: 204 });
-    }),
+    }).pipe(orTooMany()),
   );
 }

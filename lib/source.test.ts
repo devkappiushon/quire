@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Fiber, Layer, Option } from "effect";
+import { Effect, Fiber, Layer, Option } from "effect";
 import { TestClock } from "effect/testing";
 import type { CatalogComponent } from "@/lib/catalog/schema";
 import { ServerConfig } from "@/lib/effect/serverConfig";
@@ -36,7 +36,7 @@ const setup = (c: CatalogComponent, answer: Answer, rev?: string) => {
         }),
     }),
   );
-  const config = ServerConfig.layer.pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))));
+  const config = ServerConfig.fromEnv({});
   const net = Net.layer.pipe(Layer.provide(Layer.mergeAll(transport, config)));
   const layer = Source.layerWith(
     (id) => (id === c.id ? c : undefined),

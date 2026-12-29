@@ -1,8 +1,9 @@
 import { Effect, Option, Schema } from "effect";
 import { Capture, runCaptureRoute } from "@/lib/capture";
+import { logWarning } from "@/lib/effect/log";
 import { Net } from "@/lib/net";
-import { clientAddress, rateLimited } from "@/lib/rateLimit";
-import { isCrossSite, logSuspicious } from "@/lib/security";
+import { orTooMany, RateLimit } from "@/lib/rateLimit";
+import { isCrossSite, suspicious } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,12 +18,12 @@ export async function POST(req: Request) {
     Effect.gen(function* () {
       const capture = yield* Capture;
       if (!capture.enabled) return Response.json({ error: "off" }, { status: 404 });
+      const limits = yield* RateLimit;
       if (isCrossSite(req)) {
-        logSuspicious({ reason: "cross-site", route: "capture", client: clientAddress(req) });
+        yield* suspicious({ reason: "cross-site", route: "capture", client: limits.client(req) });
         return Response.json({ error: "forbidden" }, { status: 403 });
       }
-      const limited = rateLimited(req, "capture");
-      if (limited) return limited;
+      yield* limits.take(req, "capture");
       const body = readRequest(yield* Effect.promise(() => req.json().catch(() => null)));
       const net = yield* Net;
       const url = Option.isSome(body) ? yield* Effect.option(net.safeUrl(body.value.url)) : Option.none<URL>();
@@ -30,11 +31,12 @@ export async function POST(req: Request) {
       return yield* capture.shoot(url.value.href).pipe(
         Effect.map((out) => Response.json(out)),
         Effect.catch((error) =>
-          Effect.logWarning("capture failed", error).pipe(
-            Effect.as(Response.json({ error: "failed" }, { status: 502 })),
-          ),
+          logWarning("capture failed", {
+            error: error._tag,
+            cause: error._tag === "CaptureFailed" ? String(error.cause) : undefined,
+          }).pipe(Effect.as(Response.json({ error: "failed" }, { status: 502 }))),
         ),
       );
-    }),
+    }).pipe(orTooMany()),
   );
 }

@@ -1,7 +1,8 @@
 import { put } from "@vercel/blob";
 import { Sandbox } from "@vercel/sandbox";
+import { Effect } from "effect";
 import { FatalError } from "workflow";
-import { githubFromEnv } from "@/lib/github";
+import { runGitHub } from "@/lib/github";
 import { batches, changedFiles, type ImportRequest, type ImportStatus } from "@/lib/imports";
 
 export type Box = { name: string; root: string; logs: string };
@@ -155,18 +156,22 @@ export async function uploadPreviews(box: Box, paths: string[]) {
 
 export async function pushBlobs(box: Box, files: { status: string; path: string }[]) {
   "use step";
-  const gh = githubFromEnv();
-  if (!gh) throw new FatalError("QUIRE_GITHUB_TOKEN is not set");
-  const out: { path: string; sha: string | null }[] = [];
-  for (const f of files) {
-    if (f.status === "D") {
-      out.push({ path: f.path, sha: null });
-      continue;
-    }
-    const content = await read(box, f.path);
-    if (content) out.push({ path: f.path, sha: await gh.blob(content) });
-  }
-  return out;
+  return runGitHub(
+    (gh) =>
+      Effect.gen(function* () {
+        const out: { path: string; sha: string | null }[] = [];
+        for (const f of files) {
+          if (f.status === "D") {
+            out.push({ path: f.path, sha: null });
+            continue;
+          }
+          const content = yield* Effect.promise(() => read(box, f.path));
+          if (content) out.push({ path: f.path, sha: yield* gh.blob(content) });
+        }
+        return out;
+      }),
+    () => new FatalError("QUIRE_GITHUB_TOKEN is not set"),
+  );
 }
 
 export async function openPullRequest(p: {
@@ -180,24 +185,25 @@ export async function openPullRequest(p: {
   entries: { path: string; sha: string | null }[];
 }) {
   "use step";
-  const gh = githubFromEnv();
-  if (!gh) throw new FatalError("QUIRE_GITHUB_TOKEN is not set");
-  return gh.openPullRequest({
-    parent: p.parent,
-    base: process.env.QUIRE_GITHUB_BASE ?? "main",
-    branch: `import/${p.id}-${p.importId.slice(0, 8)}`,
-    title: `Import ${p.name}`,
-    body: [
-      `Imported by the Quire import agent from ${p.url}.`,
-      "",
-      `- License: ${p.license}`,
-      "- Previews are already in Vercel Blob, so the preview deployment shows them.",
-      "- Review the cards in the preview deployment before merging.",
-      "",
-      p.summary,
-    ].join("\n"),
-    entries: p.entries,
-  });
+  return runGitHub(
+    (gh) =>
+      gh.openPullRequest({
+        parent: p.parent,
+        branch: `import/${p.id}-${p.importId.slice(0, 8)}`,
+        title: `Import ${p.name}`,
+        body: [
+          `Imported by the Quire import agent from ${p.url}.`,
+          "",
+          `- License: ${p.license}`,
+          "- Previews are already in Vercel Blob, so the preview deployment shows them.",
+          "- Review the cards in the preview deployment before merging.",
+          "",
+          p.summary,
+        ].join("\n"),
+        entries: p.entries,
+      }),
+    () => new FatalError("QUIRE_GITHUB_TOKEN is not set"),
+  );
 }
 
 export { batches };

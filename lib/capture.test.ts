@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Exit, Layer, Option } from "effect";
+import { Effect, Exit, Layer, Option } from "effect";
 import { Headers, HttpBody, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { Capture } from "@/lib/capture";
 import { ServerConfig } from "@/lib/effect/serverConfig";
@@ -17,7 +17,7 @@ const setup = (userAdds: boolean, env: Record<string, string>, answer: () => Res
       }),
     ),
   );
-  const config = ServerConfig.layer.pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))));
+  const config = ServerConfig.fromEnv(env);
   const layer = Capture.layerFor(userAdds).pipe(Layer.provide(Layer.mergeAll(config, http)));
   return { sent, layer };
 };
