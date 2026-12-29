@@ -12,7 +12,8 @@ Thanks for helping. Small fixes are as welcome as features.
 
 ## Set up
 
-You need Node 24 (see `.nvmrc`). No account, key or database is needed.
+You need Bun 1.4 (the version is in `packageManager` in `package.json`) and Node 24 (see `.nvmrc`). Bun installs
+the packages and runs the scripts; Next.js runs on Node. No account, key or database is needed.
 
 ```bash
 git clone https://github.com/rickmff/quire.git

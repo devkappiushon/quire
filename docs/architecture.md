@@ -798,11 +798,14 @@ flowchart LR
 - `@vercel/analytics` and `@vercel/speed-insights` load from `/_vercel/`, on the same origin, so the CSP needs no
   extra host. They do nothing outside Vercel.
 - CI uses Node 24, the Vercel default.
-- Bun (`packageManager` in `package.json`) installs the packages, from `bun.lock`, and runs the scripts. The
-  production functions still run on Node 24: `engines.node` keeps Vercel on Node until the Bun runtime leaves
-  beta and Next.js runs on it in a preview deployment. This is step 0 of the move to Effect and Bun. `@swc/core`'s
+- Bun (`packageManager` in `package.json`) installs the packages, from `bun.lock`, and runs the scripts. `@swc/core`'s
   `postinstall` stays blocked: it only fetches a WebAssembly fallback when the native binary is missing. The import
   sandbox installs Bun from npm, because its image ships only Node.
+- The production functions run on Node 24, and `engines.node` keeps Vercel there. Bun served the same build no
+  faster where it counts: `bun --bun next start` was ready in 743 ms against 706 ms, and the first MCP call took
+  35 ms against 28 ms (median of six alternating runs). Warm requests were 6 to 21% faster on Bun, which is under
+  1 ms each against a network floor of about 160 ms. Vercel's Bun runtime is in beta and has no bytecode caching,
+  which helps Node start.
 - `app/layout.tsx` and `components/app/useDropServiceWorkers.ts` remove any service worker on the origin and reload once. Quire
   registers none, but `localhost:3000` is shared by many projects and a stale worker breaks hydration.
 - On quire.fyi, Cloudflare adds its managed content-signal block above `app/robots.ts`'s rules.
@@ -832,6 +835,5 @@ flowchart LR
 
 ## Third-party code and design
 
-- `components/ui/select.tsx` and `components/ui/tooltip.tsx` start from [shadcn/ui](https://ui.shadcn.com)
-  (MIT), restyled with Quire's tokens.
+- `components/ui/tooltip.tsx` starts from [shadcn/ui](https://ui.shadcn.com) (MIT), restyled with Quire's tokens.
 - The button styles in `app/globals.css` (`.btn`, primary, secondary, ghost) are modeled on Clerk's buttons.
