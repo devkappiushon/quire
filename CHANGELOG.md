@@ -23,6 +23,11 @@ cut.
 
 ### Changed
 
+- The gallery answers sooner. Starring a card keeps every live demo running instead of reloading the ones it moves
+  past, and keeps the cards already loaded and the scroll position. A filter or a search key shows at once and the
+  grid follows right after. With the CPU slowed four times, a star went from about 400 to 190 ms, a family filter
+  from 255 to 140 ms and a search key from 160 to 63 ms, and moving the pointer over the sidebar uses about a
+  quarter of the main thread it used.
 - The catalog, import and capture scripts are Effect programs that Bun runs. The catalog build reads six libraries
   at a time and each repository once per run: with the clones cached a full build went from about 1.1 to 0.45 s,
   and without them from about 5 to 1.1 s, with the same `data.json`. An import's `discover` step went from about

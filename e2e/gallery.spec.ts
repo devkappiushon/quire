@@ -44,6 +44,26 @@ test("starring a card saves it and Undo brings back a removed one", async ({ pag
   await expect.poll(async () => (await stored(page))?.bookmarks.length).toBe(2);
 });
 
+test("starring a card far down the grid keeps the loaded cards and the scroll", async ({ page }) => {
+  await page.goto("/app/all-libraries");
+  await expect(cards(page).first()).toBeVisible();
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, 1500);
+      return cards(page).count();
+    })
+    .toBeGreaterThan(40);
+  const card = cards(page).nth(40);
+  await card.scrollIntoViewIfNeeded();
+  const loaded = await cards(page).count();
+  const y = await page.evaluate(() => window.scrollY);
+
+  await card.locator("[data-star]").click();
+  await expect(page.getByRole("status")).toHaveText("Starred");
+  expect(await cards(page).count()).toBeGreaterThanOrEqual(loaded);
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
+});
+
 test("the search bar filters the view and / focuses it", async ({ page }) => {
   await page.goto("/app/all-libraries/magicui");
   await expect(cards(page).first()).toBeVisible();

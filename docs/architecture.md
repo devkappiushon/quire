@@ -201,6 +201,57 @@ With reduced motion, cards show the still and run the demo only under the mouse:
 (under 0.35 px/ms), slows down or stops on it, or stays on it for 300 ms. The still comes back 250 ms after the
 mouse leaves, and one card runs a demo at a time.
 
+### When the grid changes
+
+A star, a filter, a search key and a library switch each change the grid while live frames run in it. What keeps
+them quick:
+
+- Saved cards come first, so a star moves cards. React moves a keyed card with `insertBefore`, and moving an
+  iframe reloads it: every live demo before the starred card started again. `keepFrames`
+  (`components/gallery/keepFrames.ts`) is the grid's `ref`. It sends a move of a card that is already in the grid
+  through `Element.moveBefore()`, which keeps the frame running (Chrome and Edge 133+, Firefox 144+; Safari keeps
+  the old reload).
+- Tearing a frame down costs about 2 ms of main thread with the CPU slowed four times, so a filter that drops 15
+  frames paid 30 ms in the click. `keepFrames` moves a removed card that holds a frame into a hidden `div` and
+  removes it in `requestIdleCallback`.
+- Chrome's scroll anchoring follows the moved card, which threw the page back to the top. The star's layout effect
+  puts the scroll back, then runs the FLIP. It reads every card's rect before it writes any style, and animates only
+  cards on the screen before or after the move.
+- The grid keeps the cards it has loaded until the view, the search or the filter changes. Before, a star reset it
+  to 24 cards.
+- The filter (in `Gallery`) and the search words (in `App`) go through `useDeferredValue`. The click or key paints
+  the sidebar, the filter bar and the field first, and the grid follows in a render React can interrupt. A star
+  and a view change stay urgent: the star's icon is the answer to the click, and a view must not show its title
+  over another view's cards.
+- A star makes new item objects, so `useGalleryData` rebuilds `facets` (each item's type and triggers) and
+  `libraryOptions` from a sorted text key. The filter bar and the type tree get the same arrays when a star
+  changes nothing they show. Cards are `memo` and take callbacks that receive the item, so a star renders only the
+  saved cards again. Search text and page keys are cached per item and per URL.
+- `reactCompiler: true` (`babel-plugin-react-compiler`) memoizes the components and hooks. That is what lets the
+  urgent render of a deferred change skip the grid. It adds about 17 KB of JavaScript to `/app`. The first card still
+  showed sooner: 1325 ms against 1412 ms on main, median of six loads with the CPU slowed four times.
+- The sidebar ruler grows `[data-tick]` with `transform: scaleX()`, not `width` and `margin-left`, and its pointer
+  handler reads every row before it writes `--grow`. Before, each move forced one layout per row.
+- `lib/media.ts` keeps one `MediaQueryList` per query. `useMedia` called `matchMedia` on every snapshot read, once
+  per card per render. The lists are kept per `window.matchMedia`, so a test that stubs it gets new lists.
+
+Measured on `/app/all-libraries` at 1440 x 900, CPU slowed four times, stage requests blocked, main and this build
+alternating over four rounds (median time from the input to the next frame, then the Event Timing duration):
+
+| Input | Main | Now |
+| --- | --- | --- |
+| Star | 396 ms (336) | 190 ms (208) |
+| Family filter | 255 ms (256) | 140 ms (128) |
+| Library switch | 222 ms (224) | 190 ms (184) |
+| Search key | 163 ms (120) | 63 ms (40) |
+
+Moving the pointer over the sidebar for 2 s took about 410 ms of script before and 110 ms now.
+
+The browser state stays without Effect. Measured with esbuild, which gives a lower bound: the store as it is is
+6.3 KB gzip; with Effect and `KeyValueStore` 16.8 KB, with `Schema` 30.8 KB. Parse and run with the CPU slowed four
+times took 10.4, 16.6 and 24 ms. The store is a `useSyncExternalStore` over one `localStorage` key, so Effect would
+add that cost to every visit and take nothing away.
+
 ## The gallery's state
 
 ```

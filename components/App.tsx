@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import ImportDialog from "@/components/ImportDialog";
 import { CollectionView } from "@/components/app/CollectionView";
 import { registerAgent } from "@/components/app/agent";
@@ -64,13 +64,13 @@ export default function App() {
 
   useEffect(registerAgent, []);
 
-  const query = barMode === "search" ? input.trim().toLowerCase() : "";
+  const query = useDeferredValue(barMode === "search" ? input.trim().toLowerCase() : "");
   const words = useMemo(() => query.split(/\s+/).filter(Boolean), [query]);
 
   const [filter, setFilter] = useFilterRoute();
 
   const data = useGalleryData({ lib, catalog, view, words, libFilter });
-  const { fresh, followed, galleryView, sites, starredSites, bookmarksInView, counts } = data;
+  const { fresh, followed, galleryView, facets, sites, libraryOptions, starredSites, bookmarksInView, counts } = data;
   const act = useLibraryActions({
     lib,
     update,
@@ -86,11 +86,7 @@ export default function App() {
 
   const byLibrary = view === "libraries" || siteView(view) !== null;
   const filterMode: FilterMode = byLibrary ? "required" : "none";
-  const activeFilter = useMemo(() => resolveFilter(filter, galleryView, filterMode), [filter, galleryView, filterMode]);
-  const libraryOptions = useMemo(
-    () => sites.map((x) => ({ key: x.key, name: x.name, count: x.items.length })),
-    [sites],
-  );
+  const activeFilter = useMemo(() => resolveFilter(filter, facets, filterMode), [filter, facets, filterMode]);
   const openLibrary = (key: string | null) =>
     setView(key ? `site:${key}` : "libraries", filterSearch({ ...activeFilter, interaction: null }, "required"));
 
@@ -175,7 +171,7 @@ export default function App() {
         deleteCollection={(id) => setDialog({ kind: "delete", id })}
         moveTo={act.dropTo}
         libraryCount={sites.reduce((n, x) => n + x.items.length, 0)}
-        typeItems={byLibrary ? galleryView : undefined}
+        typeItems={byLibrary ? facets : undefined}
         filter={activeFilter}
         onFilter={(f) => setFilter(f, filterMode)}
       />
@@ -195,6 +191,8 @@ export default function App() {
         {isGallery(view) ? (
           <Gallery
             items={galleryView}
+            facets={facets}
+            listKey={`${view}\n${query}`}
             title={viewName}
             about={typeAbout(typeView(view) ?? undefined)}
             filter={activeFilter}
