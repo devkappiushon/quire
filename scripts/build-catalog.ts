@@ -230,7 +230,16 @@ async function build(src: Source): Promise<CatalogComponent[]> {
 }
 
 const only = process.argv.slice(2);
-const prev: Catalog | null = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : null;
+function readPrevious(): Catalog | null {
+  try {
+    return JSON.parse(readFileSync(OUT, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+const prev = readPrevious();
 const libraries: CatalogLibrary[] = [];
 let components: CatalogComponent[] = [];
 
