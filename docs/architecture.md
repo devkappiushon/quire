@@ -254,37 +254,52 @@ saved bookmarks, `/app/types/<old>` and the MCP `type` argument all resolve to t
 ## Effect on the server
 
 Quire's server code moves to [Effect](https://effect.website) 4 one step at a time. Code that has moved follows
-these rules; code that has not (`lib/rateLimit.ts`, `lib/security.ts`, `lib/github.ts`, the MCP protocol handler) is
-still called from Effect routes as plain functions until its step. Data that comes from outside Quire is already
+these rules; the MCP protocol handler (`lib/mcp.ts`) has not, and its route still calls it as a plain function until
+its step. Functions with no I/O and no state stay plain functions (`isCrossSite`, `clientAddress`, `lib/engine.ts`),
+because a service would only add a lookup in front of them. Code that runs in the browser, such as `lib/deal.ts`,
+stays plain because Effect stays out of the browser. Data that comes from outside Quire is already
 checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-boundaries)).
 
 - Behaviour lives in services: a `Context.Service` class with a static `layer`. A service gets what it needs from
   other services (`yield* ServerConfig`, `yield* HttpClient.HttpClient`), never from `process.env` or the global
   `fetch`, so a test swaps a dependency by giving another layer.
-- `lib/effect/serverConfig.ts` is the one place that reads the server's environment, through `Config`. Effect's env
-  provider counts an empty value as absent, secrets come out `Redacted`, and no variable can make the layer fail, so
-  a bad value never takes every route down. `NEXT_PUBLIC_*` flags stay in `lib/features.ts`, because Next.js inlines
+- `lib/effect/serverConfig.ts` is the one place that reads the server's environment. `ServerConfig.read(env)` turns
+  it into the service, `ServerConfig.layer` reads `process.env` when the layer is built, and a test gives its own
+  values with `ServerConfig.fromEnv(env)`. An empty value counts as absent, secrets come out `Redacted`, and no
+  variable can make the layer fail, so a bad value never takes every route down. It does not use Effect's `Config`:
+  `Config` loads `ConfigProvider`, which has the cost described under the logger below, and decoding through
+  `Config` made the first build of the server layers about 2.6 ms slower. `NEXT_PUBLIC_*` flags stay in `lib/features.ts`, because Next.js inlines
   them at build time; a layer that depends on one takes it as an argument (`Capture.layerFor(userAdds)`), and its
   `layer` passes the built value.
-- `lib/effect/runtime.ts` holds the core: `ServerLayer` (`ServerConfig`, `Net` with its `Transport`, and the
-  logger), one `Layer.MemoMap` that every runtime shares, and `routeRunner`. Next.js bundles each route on its own,
+- `lib/effect/runtime.ts` holds the core: `ServerLayer` (`ServerConfig`, `Net` with its `Transport` and
+  `RateLimit`), one `Layer.MemoMap` that every runtime shares, and `routeRunner`. Next.js bundles each route on its own,
   and a route loads all the code its runtime's layer names, so each kind of route runs on the smallest runtime
-  that has the services it uses: `runRoute` (the core) for `/api/client-error`, `/api/meta` and `/api/import`;
+  that has the services it uses: `runRoute` (the core) for `/api/library-imports`, `/api/client-error`,
+  `/api/meta` and `/api/import`;
   `runCaptureRoute` in `lib/capture.ts` adds `Capture` and `FetchHttpClient` for `/api/status` and
-  `/api/capture`; `runSourceRoute` in `lib/source.ts` adds `Source`, which needs the catalog, for `/api/source`.
-  A server process builds a layer that several runtimes name once, through the shared memo map. A new service
+  `/api/capture`; `runSourceRoute` in `lib/source.ts` adds `Source`, which needs the catalog, for `/api/source`;
+  `githubRuntime` in `lib/github.ts` adds `GitHub` and `FetchHttpClient` for the import workflow's steps.
+  `/api/mcp` runs on no runtime yet (see the rate limit section). A server process builds a layer that several
+  runtimes name once, through the shared memo map, so every route on a runtime counts against the same `RateLimit`.
+  A new service
   joins the runtime of the routes that use it, and the core only when every route needs it.
 - A route handler stays a plain `export async function`, because Next.js reads it, and runs its body with
   `runRoute(name, effect)`. `runRoute` turns any failure or defect the body did not handle into a logged
   `500 {"error":"internal"}`. It adds no tracing span: with no exporter configured, a span per request only costs
   time. Expected failures are typed errors
   (`Schema.TaggedError`) that the route turns into its own status first, as `/api/capture` does with a 502.
-- The logger writes one JSON line per entry in production, with errors on stderr so Vercel marks them as errors,
-  and readable lines in development.
+- Server code logs with `logWarning` and `logError` from `lib/effect/log.ts`. Each entry is one JSON line,
+  `{"message":...,"level":"WARN","timestamp":...,"annotations":{...}}`, written through Effect's `Console`:
+  warnings with `console.warn` and errors with `console.error`, so Vercel shows their level. It does not use
+  `effect/Logger`. `effect/Logger` and `effect/ConfigProvider` import `FileSystem` (for their file logger and file
+  provider), and `FileSystem` brings Stream, Channel, Sink, Queue and PubSub. Turbopack keeps a module whole
+  (`turbopackModuleFragments`, which would split it, is still in development), so every route evaluated that code
+  on its first request. Without them, measured on 2026-12-29 with `next start`, the first request a new instance
+  serves on `/api/client-error` went from about 40 to 31 ms, and the source and meta routes load about 92 KB less.
 - Read a service with `yield* Service` inside `Effect.gen`, not `Service.use(...)`: ESLint's React hooks rule
   reads any `.use` call as a hook.
 - Tests use `@effect/vitest`. `it.effect` swaps in a `TestConsole` and a `TestClock`, so a test reads logs with
-  `TestConsole`, not a spy on `console`, and moves time for caches and time limits with `TestClock.adjust`. A fake
+  `TestConsole`, not a spy on `console`, and moves time for caches, time limits and rate limit windows with `TestClock.adjust`. A fake
   `HttpClient` is a layer made with `HttpClient.make`, and a fake `Transport` one made with `Transport.of`.
 - `bun run check:effect` runs the Effect language service diagnostics (floating effects, missing services or
   errors, Effect 3 APIs) over the project, and CI runs it after the type check. Editors get the same diagnostics
@@ -292,7 +307,8 @@ checked with Effect Schema (see [Schema at the boundaries](#schema-at-the-bounda
 - Cost, measured on 2026-12-29 against `main` with `next start`: a warm request is as fast as before (within
   noise), and the browser bundle is byte for byte the same, because Effect is server only. The first request a new
   server instance serves takes about 30 ms longer, because Turbopack loads about 390 KB of Effect code (Schema and
-  `effect/http` pull in most of it) as some 170 modules. Keep Effect out of client code unless a measurement shows
+  `effect/http` pull in most of it) as some 170 modules. Dropping `effect/Logger` and `ConfigProvider` (above)
+  took about 9 ms of that back. Keep Effect out of client code unless a measurement shows
   it pays for itself.
 - `effect/http` is marked unstable in Effect 4, so its API may change in a minor release. `effect` and
   `@effect/vitest` are pinned to one exact version and move together.
@@ -392,14 +408,25 @@ Code behind those checks uses the types the schemas give (`typeof X.Type`) and d
   `Origin` from another host). `POST /api/capture` uses it. Clients that send neither header, such as
   scripts, still work. `/api/mcp` stays open to every origin (`*`) because MCP
   clients call it from anywhere; it is read-only and uses no cookies.
-- `lib/rateLimit.ts` counts in memory, one fixed window per route and client. Each function instance keeps
-  its own count, so the limit is approximate. Quire keeps no database, so there is nothing to share the count.
+- The `RateLimit` service (`lib/rateLimit.ts`) counts in memory, one fixed window per route and client, and reads
+  the time from Effect's `Clock`. Each function instance keeps its own count, so the limit is approximate. Quire
+  keeps no database, so there is nothing to share the count. A refused call fails with `RateLimited`, and the
+  route's `orTooMany(headers)` turns that into a 429 with `Retry-After`. A check costs about 2 µs on a warm
+  instance.
+- `/api/mcp` checks its limit with `limitOutsideRuntime("mcp", CORS)`: the same counter, client address and log
+  line, run without Effect, with a count of its own and the CORS headers on its 429. On the server runtime, the
+  first call a new instance served took about 3 ms longer (building the layers, 2.1 ms, and the first fiber,
+  0.7 ms), and nothing else on that route needs the runtime yet. Step 4 measures moving the whole route.
 - quire.fyi is proxied by Cloudflare in front of Vercel, so Vercel sees a Cloudflare address as the client.
   A Cloudflare Transform Rule adds the `x-quire-proxy` header with the value of `QUIRE_PROXY_SECRET`. Only
   requests that carry it have their `cf-connecting-ip` trusted; anyone else can forge that header by calling
-  the Vercel URL directly. Without the secret, the client is `x-real-ip`, which Vercel sets.
-- Refused requests (rate limit, cross-site) are logged as one JSON line with `kind: "security"`. Vercel runtime
-  logs keep them (one hour on Hobby); filter on that field.
+  the Vercel URL directly. Without the secret, the client is `x-real-ip`, which Vercel sets. `RateLimit` reads the
+  secret from `ServerConfig` once, when its layer is built.
+- Refused requests (rate limit, cross-site, a missing admin token) are logged with `suspicious` from
+  `lib/security.ts` (`suspiciousLine` outside the runtime): one JSON warning whose annotations hold
+  `kind: "security"`, the reason, the route and the client, such as
+  `{"message":"rate-limited","level":"WARN",...,"annotations":{"kind":"security","route":"mcp",...}}`. Vercel
+  runtime logs keep them (one hour on Hobby); search for `"kind":"security"`.
 - `next.config.ts` sets the headers for every response, static files included, because Vercel applies them to
   `public/` too. `script-src` keeps `'unsafe-inline'` because Next.js inlines its bootstrap and its RSC payload
   in every prerendered page. `experimental.sri` only hashes the script files, not those inline scripts, and a
@@ -637,6 +664,14 @@ flowchart LR
 - The sandbox gets no secrets: it installs and runs the library's code. Uploading to Blob and calling GitHub
   happen in steps, in the function, with `BLOB_READ_WRITE_TOKEN` and `QUIRE_GITHUB_TOKEN` (a fine-grained token
   with Contents and Pull requests write on the repository).
+- Steps call GitHub through the `GitHub` service (`lib/github.ts`). It reads the token, the repository and the base
+  branch from `ServerConfig`, checks each answer with Schema, and fails with `GitHubFailed` (with the status) or
+  `GitHubOff`. Blobs go up one at a time, because GitHub asks clients to make requests one after another, not at
+  the same time, to stay under its secondary rate limits
+  ([best practices](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api)).
+- A step reaches the service only inside its body, through `runGitHub`. The workflow bundle keeps the module scope
+  of `steps.ts` and drops the step bodies, so a helper there that named the server runtime would load Effect and
+  `node:` modules into the workflow sandbox.
 - Previews go to Blob before review, under the library's own folder, so the pull request's preview deployment
   shows the new cards. Nothing reaches `main` until the pull request is merged.
 - A license refusal ends the run as `refused`; any other failure as `failed`, with the end of the phase log. The

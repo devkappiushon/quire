@@ -1,5 +1,6 @@
 import "server-only";
 import { Cache, Context, Duration, Effect, Exit, Layer, ManagedRuntime, Option, Semaphore } from "effect";
+import { logWarning } from "@/lib/effect/log";
 import { memoMap, routeRunner, ServerLayer } from "@/lib/effect/runtime";
 import { componentById, libraryRev } from "./catalog";
 import type { CatalogComponent } from "./catalog/schema";
@@ -67,7 +68,7 @@ export class Source extends Context.Service<Source, { read(id: string): Effect.E
             Effect.catch((error) =>
               Effect.as(
                 mayPass(error)
-                  ? Effect.logWarning("source fetch failed", { url, reason: error.reason, status: error.status })
+                  ? logWarning("source fetch failed", { url, reason: error.reason, status: error.status })
                   : Effect.void,
                 { page: Option.none<Page>(), settled: !mayPass(error) },
               ),

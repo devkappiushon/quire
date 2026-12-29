@@ -17,7 +17,7 @@ export type ImportStatus = {
   summary?: string;
 };
 
-export function isAdmin(req: Request, token = process.env.QUIRE_ADMIN_TOKEN) {
+export function isAdmin(req: Request, token: string | undefined) {
   if (!token || token.length < 32) return false;
   const given = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   const a = Buffer.from(given);

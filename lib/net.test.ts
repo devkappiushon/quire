@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, assert, beforeAll, describe, expect, it } from "@effect/vitest";
-import { ConfigProvider, Deferred, Effect, Exit, Fiber, Layer } from "effect";
+import { Deferred, Effect, Exit, Fiber, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { ServerConfig } from "@/lib/effect/serverConfig";
 import { readCapped } from "./capped";
@@ -21,8 +21,7 @@ const reply = (status: number, over: Partial<Reply> = {}): Reply => ({
   ...over,
 });
 
-const config = (env: Record<string, string>) =>
-  ServerConfig.layer.pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))));
+const config = (env: Record<string, string>) => ServerConfig.fromEnv(env);
 
 const setup = (answer: (url: URL) => Effect.Effect<Reply, FetchFailed>, env: Record<string, string> = {}) => {
   const sent: string[] = [];

@@ -1,20 +1,11 @@
-import { assert, describe, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Exit, Layer, Logger, Option } from "effect";
+import { assert, describe, it, vi } from "@effect/vitest";
+import { Effect, Exit, Option } from "effect";
 import { TestConsole } from "effect/testing";
 import { Capture, runCaptureRoute } from "@/lib/capture";
-import { LoggerLayer, recoverRoute, runRoute } from "@/lib/effect/runtime";
+import { recoverRoute, runRoute } from "@/lib/effect/runtime";
 import { Net } from "@/lib/net";
+import { orTooMany, RateLimit, ROUTE_LIMITS } from "@/lib/rateLimit";
 import { runSourceRoute, Source } from "@/lib/source";
-
-const collect = () => {
-  const lines: Array<{ level: string; message: unknown }> = [];
-  const layer = Logger.layer([
-    Logger.make(({ logLevel, message }) => {
-      lines.push({ level: logLevel, message });
-    }),
-  ]);
-  return { lines, layer };
-};
 
 describe("recoverRoute", () => {
   it.effect("passes the route's answer through", () =>
@@ -24,41 +15,25 @@ describe("recoverRoute", () => {
     }),
   );
 
-  it.effect("answers 500 and logs the cause when the route fails or dies", () => {
-    const { lines, layer } = collect();
-    return Effect.gen(function* () {
+  it.effect("answers 500 and logs the cause when the route fails or dies", () =>
+    Effect.gen(function* () {
       const failed = yield* recoverRoute("POST /fails")(Effect.fail("nope"));
       const died = yield* recoverRoute("POST /dies")(Effect.die(new Error("boom")));
       for (const response of [failed, died]) {
         assert.strictEqual(response.status, 500);
         assert.deepStrictEqual(yield* Effect.promise(() => response.json()), { error: "internal" });
       }
+      const entries = (yield* TestConsole.errorLines).map((line) => JSON.parse(String(line)));
       assert.deepStrictEqual(
-        lines.map((line) => line.level),
-        ["Error", "Error"],
+        entries.map((entry) => [entry.level, entry.message]),
+        [
+          ["ERROR", "POST /fails"],
+          ["ERROR", "POST /dies"],
+        ],
       );
-      assert.include(JSON.stringify(lines[1].message), "boom");
-    }).pipe(Effect.provide(layer));
-  });
-});
-
-describe("LoggerLayer", () => {
-  it.effect("writes one JSON line per entry in production, errors to stderr", () => {
-    const production = LoggerLayer.pipe(
-      Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: { NODE_ENV: "production" } }))),
-    );
-    return Effect.gen(function* () {
-      yield* Effect.logError("client error").pipe(Effect.annotateLogs({ kind: "client-error" }));
-      yield* Effect.logInfo("served");
-      const errors = yield* TestConsole.errorLines;
-      assert.strictEqual(errors.length, 1);
-      const entry = JSON.parse(String(errors[0]));
-      assert.strictEqual(entry.level, "ERROR");
-      assert.deepStrictEqual(entry.message, "client error");
-      assert.deepStrictEqual(entry.annotations, { kind: "client-error" });
-      assert.strictEqual((yield* TestConsole.infoLines).length, 1);
-    }).pipe(Effect.provide(production));
-  });
+      assert.include(entries[1].annotations.cause, "boom");
+    }),
+  );
 });
 
 describe("route runtimes", () => {
@@ -92,5 +67,18 @@ describe("route runtimes", () => {
       }),
     );
     assert.deepStrictEqual(await response.json(), { found: false, settled: true });
+  });
+
+  it("shares one rate limit count between the route runtimes", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const req = new Request("https://quire.fyi/api/capture", { headers: { "x-real-ip": "192.0.2.44" } });
+    const take = Effect.gen(function* () {
+      yield* (yield* RateLimit).take(req, "capture");
+      return new Response(null, { status: 204 });
+    }).pipe(orTooMany());
+    for (let i = 0; i < ROUTE_LIMITS.capture.max; i++) assert.strictEqual((await runRoute("t", take)).status, 204);
+    assert.strictEqual((await runCaptureRoute("t", take)).status, 429);
+    assert.strictEqual((await runSourceRoute("t", take)).status, 429);
+    vi.restoreAllMocks();
   });
 });

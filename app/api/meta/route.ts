@@ -3,7 +3,7 @@ import { runRoute } from "@/lib/effect/runtime";
 import { autoTags, matchLibrary, titleFromUrl } from "@/lib/libraries";
 import { Net } from "@/lib/net";
 import { USER_ADDS } from "@/lib/features";
-import { rateLimited } from "@/lib/rateLimit";
+import { orTooMany, RateLimit } from "@/lib/rateLimit";
 
 const MAX_HTML_BYTES = 400_000;
 
@@ -45,8 +45,7 @@ export async function GET(req: Request) {
   return runRoute(
     "GET /api/meta",
     Effect.gen(function* () {
-      const limited = rateLimited(req, "fetch");
-      if (limited) return limited;
+      yield* (yield* RateLimit).take(req, "fetch");
       const net = yield* Net;
       const checked = yield* Effect.option(net.safeUrl(new URL(req.url).searchParams.get("url") ?? ""));
       if (Option.isNone(checked)) return Response.json({ error: "invalid url" }, { status: 400 });
@@ -84,6 +83,6 @@ export async function GET(req: Request) {
         },
         { headers: { "cache-control": "public, s-maxage=86400" } },
       );
-    }),
+    }).pipe(orTooMany()),
   );
 }

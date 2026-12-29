@@ -3,7 +3,7 @@ import { runRoute } from "@/lib/effect/runtime";
 import { matchLibrary, titleFromUrl } from "@/lib/libraries";
 import { type FetchOptions, Net } from "@/lib/net";
 import { USER_ADDS } from "@/lib/features";
-import { rateLimited } from "@/lib/rateLimit";
+import { orTooMany, RateLimit } from "@/lib/rateLimit";
 import { classify } from "@/lib/types";
 import type { ImportItem, ImportResult } from "@/lib/importTypes";
 import { decodeRegistry, decodeRegistryIndex, type Registry, type RegistryIndexEntry } from "@/lib/catalog/registry";
@@ -181,8 +181,7 @@ export async function GET(req: Request) {
   return runRoute(
     "GET /api/import",
     Effect.gen(function* () {
-      const limited = rateLimited(req, "fetch");
-      if (limited) return limited;
+      yield* (yield* RateLimit).take(req, "fetch");
       const net = yield* Net;
       const checked = yield* Effect.option(net.safeUrl(new URL(req.url).searchParams.get("url") ?? ""));
       if (Option.isNone(checked)) return Response.json({ error: "Not a public link" }, { status: 400 });
@@ -255,6 +254,6 @@ export async function GET(req: Request) {
         items: items.slice(0, MAX_ITEMS),
       };
       return Response.json(body, { headers: { "cache-control": "public, s-maxage=3600" } });
-    }),
+    }).pipe(orTooMany()),
   );
 }

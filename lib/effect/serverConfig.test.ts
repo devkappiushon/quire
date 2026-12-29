@@ -1,11 +1,8 @@
-import { assert, describe, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Layer, Option, Redacted } from "effect";
+import { assert, describe, it, vi } from "@effect/vitest";
+import { Effect, Option, Redacted } from "effect";
 import { ServerConfig } from "@/lib/effect/serverConfig";
 
-const read = (env: Record<string, string>) =>
-  ServerConfig.pipe(
-    Effect.provide(ServerConfig.layer.pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))))),
-  );
+const read = (env: Record<string, string>) => ServerConfig.pipe(Effect.provide(ServerConfig.fromEnv(env)));
 
 describe("ServerConfig", () => {
   it.effect("falls back to the defaults on an empty environment", () =>
@@ -56,4 +53,13 @@ describe("ServerConfig", () => {
       assert.isFalse(config.skipDnsCheck);
     }),
   );
+
+  it.effect("reads the process environment when the server layer is built", () => {
+    vi.stubEnv("QUIRE_GITHUB_REPO", "someone/else");
+    return ServerConfig.pipe(
+      Effect.provide(ServerConfig.layer),
+      Effect.map((config) => assert.strictEqual(config.githubRepo, "someone/else")),
+      Effect.ensuring(Effect.sync(() => vi.unstubAllEnvs())),
+    );
+  });
 });

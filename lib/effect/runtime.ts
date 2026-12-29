@@ -1,16 +1,11 @@
 import "server-only";
-import { Cause, Config, Effect, Layer, Logger, ManagedRuntime } from "effect";
+import { Cause, Effect, Layer, ManagedRuntime } from "effect";
 import { Net, Transport } from "@/lib/net";
+import { RateLimit } from "@/lib/rateLimit";
+import { logError } from "./log";
 import { ServerConfig } from "./serverConfig";
 
-export const LoggerLayer = Layer.unwrap(
-  Effect.gen(function* () {
-    const env = yield* Config.String("NODE_ENV").pipe(Config.withDefault("development"));
-    return Logger.layer([env === "production" ? Logger.withLeveledConsole(Logger.formatJson) : Logger.consolePretty()]);
-  }),
-);
-
-export const ServerLayer = Layer.mergeAll(Net.layer.pipe(Layer.provide(Transport.layer)), LoggerLayer).pipe(
+export const ServerLayer = Layer.mergeAll(Net.layer.pipe(Layer.provide(Transport.layer)), RateLimit.layer).pipe(
   Layer.provideMerge(ServerConfig.layer),
 );
 
@@ -26,7 +21,7 @@ export const recoverRoute =
   (name: string) =>
   <E, R>(effect: Effect.Effect<Response, E, R>) =>
     effect.pipe(
-      Effect.catchCause((cause) => Effect.logError(name, Cause.pretty(cause)).pipe(Effect.as(internalError()))),
+      Effect.catchCause((cause) => logError(name, { cause: Cause.pretty(cause) }).pipe(Effect.as(internalError()))),
     );
 
 export const routeRunner =

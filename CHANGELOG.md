@@ -24,10 +24,15 @@ cut.
 ### Changed
 
 - Reading a component's code, in the detail drawer and with `quire_get_component_source`, fetches its files at the
-  same time: a six-file component takes about 80 ms instead of 370 ms when GitHub has the files cached. A request
+  same time. On quire.fyi the first read of a six-file component went from about 820 ms to 280 ms, and a repeat read
+  comes from Vercel's CDN in about 80 ms. A request
   that fails in a way that may pass is tried once more, a read that failed is kept for a minute instead of an hour,
   two readers of the same component share one read, and Vercel's CDN keeps a full answer for a day. The network
   code and the source reader are Effect services (`Net`, `Transport`, `Source`).
+- Rate limits, the security log and the GitHub client of the import workflow are Effect services (`RateLimit`,
+  `GitHub`). The server no longer loads Effect's logger and config modules, which brought file system and stream
+  code with them: the first request a new server instance serves is about 9 ms faster, and the first MCP call
+  about 2 ms faster. Server logs stay one JSON line each; in Vercel's logs, search for `"kind":"security"`.
 - Live previews can load from their own origin (`NEXT_PUBLIC_STAGE_ORIGIN`). Chrome caches nothing a sandboxed
   frame in an opaque origin downloads, so every card fetched its library's demo bundle again; on its own origin
   the first screen of `/app/all-libraries` loads 0.73 MB instead of 2.1 MB, a visit back loads nothing, and cards
