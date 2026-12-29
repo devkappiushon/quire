@@ -26,7 +26,6 @@ export const recoverRoute =
   <E, R>(effect: Effect.Effect<Response, E, R>) =>
     effect.pipe(
       Effect.catchCause((cause) => Effect.logError(name, Cause.pretty(cause)).pipe(Effect.as(internalError()))),
-      Effect.withSpan(name),
     );
 
 export const runRoute = <E>(name: string, effect: Effect.Effect<Response, E, ServerServices>) =>

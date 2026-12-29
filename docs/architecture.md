@@ -267,8 +267,9 @@ called from Effect routes as plain functions until its step.
   the logger, and one `ManagedRuntime` (`serverRuntime`) serves every route. A new service joins `ServerLayer`
   there.
 - A route handler stays a plain `export async function`, because Next.js reads it, and runs its body with
-  `runRoute(name, effect)`. `runRoute` wraps the body in a span named after the route and turns any failure or
-  defect it did not handle into a logged `500 {"error":"internal"}`. Expected failures are typed errors
+  `runRoute(name, effect)`. `runRoute` turns any failure or defect the body did not handle into a logged
+  `500 {"error":"internal"}`. It adds no tracing span: with no exporter configured, a span per request only costs
+  time. Expected failures are typed errors
   (`Schema.TaggedError`) that the route turns into its own status first, as `/api/capture` does with a 502.
 - The logger writes one JSON line per entry in production, with errors on stderr so Vercel marks them as errors,
   and readable lines in development.
@@ -279,6 +280,11 @@ called from Effect routes as plain functions until its step.
 - `bun run check:effect` runs the Effect language service diagnostics (floating effects, missing services or
   errors, Effect 3 APIs) over the project, and CI runs it after the type check. Editors get the same diagnostics
   through the plugin in `tsconfig.json` when they use the workspace TypeScript.
+- Cost, measured on 2026-12-29 against `main` with `next start`: a warm request is as fast as before (within
+  noise), and the browser bundle is byte for byte the same, because Effect is server only. The first request a new
+  server instance serves takes about 30 ms longer, because Turbopack loads about 390 KB of Effect code (Schema and
+  `effect/http` pull in most of it) as some 170 modules. Keep Effect out of client code unless a measurement shows
+  it pays for itself.
 - `effect/http` is marked unstable in Effect 4, so its API may change in a minor release. `effect` and
   `@effect/vitest` are pinned to one exact version and move together.
 
