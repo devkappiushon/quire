@@ -2,7 +2,7 @@
 
 - Do not write code comments. `bun run check:comments` fails on them in CI. What the code cannot say goes in
   `docs/architecture.md`.
-- Before you finish, run `bun run check` and `bun run build`.
+- Before you finish, run `bun run check`, `bun run build` and `bun run check:bundle`.
 
 ## Where things live
 
@@ -15,8 +15,8 @@
 | `components/` (top level) | The landing: the WebGL hero (`Quire3D`, `quire3d/shader.ts`), `StartLink`, wordmark and social links. `components/ui/` holds the shadcn-based primitives. |
 | `lib/` | Logic with no markup. Browser state: `store.ts` (the library in localStorage), `useCatalog.ts`, `useIntro.ts`, `media.ts`. Shared rules: `view.ts` (views and their URLs), `filters.ts` (the gallery filter), `groups.ts`, `types.ts` and `motion.ts` (taxonomy), `libraries.ts`, `stage.ts` (where live demos load from). Server only: `net.ts`, `mcp.ts` (protocol), `mcpTools.ts`, `mcpShapes.ts` and `mcpGuide.ts` (tools, output shapes, resources and prompts), `source.ts`, `capture.ts` (the `Capture` Effect service), `rateLimit.ts`. |
 | `lib/effect/` | The Effect base for server code: `serverConfig.ts` (every server environment variable) and `runtime.ts` (the server layer, its `ManagedRuntime` and `runRoute` for route handlers). `docs/architecture.md` has the rules. |
-| `lib/catalog/` | The curated catalog: `data.json` (generated), its schema, search and facets. |
-| `scripts/` | The catalog build (`build-catalog.ts`, `catalog/sources.ts`), the library import (`import-library.ts`, `import/`, `catalog/imported.json`) and the comment check. |
+| `lib/catalog/` | The curated catalog: `data.json` (generated), its Effect Schema (checked when the catalog is built and in the tests, not at runtime), the shadcn registry schemas, search and facets. |
+| `scripts/` | The catalog build (`build-catalog.ts`, `catalog/sources.ts`), the library import (`import-library.ts`, `import/`, `catalog/imported.json`), the comment check and the browser bundle check (`check-bundle.mjs`). |
 | `stage/` | The preview stage that builds live demos into `public/stage/` and records previews into `public/previews/`, which `bun run previews:upload` sends to Vercel Blob (the folder is not in Git). |
 | `capture/`, `extension/` | The optional capture service and the Chrome extension. |
 | `e2e/` | Playwright end-to-end tests. Unit tests sit next to the code they test, as `*.test.ts`. |

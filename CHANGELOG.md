@@ -28,6 +28,11 @@ cut.
   the first screen of `/app/all-libraries` loads 0.73 MB instead of 2.1 MB, a visit back loads nothing, and cards
   go live about a fifth sooner. Hashed demo files are cached for a year, and the card under the pointer starts its
   live demo before every other card.
+- Data that comes from outside Quire is checked with Effect Schema: the MCP tool arguments, the JSON of a library's
+  shadcn registry, and the generated catalog, which is checked when it is built and in the tests. The MCP tools
+  publish the same limits and defaults as before, and a wrong argument still gets an answer that names the field.
+  Warm MCP calls are as fast as before; the first call a new server instance serves takes about 8 ms longer. No
+  Effect code reaches the browser, and CI checks that.
 - The server starts its move to Effect 4. The status, capture and client error routes run on one Effect runtime,
   the server's environment is read and checked in one place, and production logs are one JSON line per entry.
 - Bun replaces npm as the package manager and script runner. `bun.lock` replaces `package-lock.json`, CI installs

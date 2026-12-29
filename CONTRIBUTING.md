@@ -45,11 +45,13 @@ Run these before you push. CI runs the same commands on every pull request.
 ```bash
 bun run check
 bun run build
+bun run check:bundle
 bun run test:e2e
 ```
 
-`bun run check` runs the comment check, Prettier, ESLint, the type check and the unit tests. `bun run format` fixes
-formatting.
+`bun run check` runs the comment check, Prettier, ESLint, the type check, the Effect diagnostics and the unit tests.
+`bun run check:bundle` fails when the browser bundle holds Effect code, which stays on the server. `bun run format`
+fixes formatting.
 
 ## Pull requests
 
