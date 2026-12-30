@@ -6,6 +6,8 @@ cut.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-30
+
 ### Added
 
 - A collection has a "Copy collection for agent" button. It copies one brief that asks the agent to build a page
@@ -20,6 +22,10 @@ cut.
   5 chart blocks from bklit.com (MIT), each with a live demo.
 - BoardUI joins the catalog: the 59 free components, blocks, the revenue chart and the chat starter from
   boardui.com (MIT), each with a live demo. Its Pro items are not in the public repository and stay out.
+- Each type page has a one-line description beside its title, and the detail drawer links to the matching UI SDK
+  component.
+- DesignMe joins the catalog: 55 components for agent-powered products, each with a live demo and its
+  `npx designme add` command.
 
 ### Changed
 
@@ -103,9 +109,16 @@ cut.
 - The interactive component types use the UI SDK names: Dialog (was Modal), Menu, Popover, Hover card, Checkbox,
   Radio, Switch, Toggle, Combobox, Autocomplete, Accordion and Collapsible. Old links and saved types still open.
 - Rate limits count in memory per server instance.
+- Contributing is easier to start. `CONTRIBUTING.md` says how to add a library, how to clone 8 MB instead of
+  50 MB, how to see the recorded stills locally and which browser the end-to-end tests need. `next dev` no longer
+  changes `AGENTS.md` on a fresh clone.
 
 ### Fixed
 
+- `THIRD_PARTY_NOTICES.md` carries the license of every library whose built demos are in the repository. It
+  listed two of the eight. `bun run notices` writes the file from the library list and the license texts in
+  `scripts/catalog/licenses/`, the import adds a new library to it, and a unit test fails when a library in the
+  catalog has no license text.
 - New catalog libraries (SakaniUI, Bklit UI, BoardUI) now show up for visitors who opened the gallery before they
   were added. Their browser had kept only the old list of followed libraries.
 - Scrolling the gallery no longer stutters. Live previews do not start while the page scrolls, start one per
@@ -139,13 +152,6 @@ cut.
 - The import status route `GET /api/library-imports/<id>`. The workflow logs each phase instead.
 - The video path of the capture service. It records only still images.
 - The copy button and the `c` shortcut on starred cards. The install line under a card still copies the command.
-
-### Added
-
-- Each type page has a one-line description beside its title, and the detail drawer links to the matching UI SDK
-  component.
-- DesignMe joins the catalog: 55 components for agent-powered products, each with a live demo and its
-  `npx designme add` command.
 
 ## 0.1.0 - 2026-11-26
 
