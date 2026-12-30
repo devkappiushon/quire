@@ -15,7 +15,7 @@ capture/node_modules/
 test-results/
 playwright-report/
 
-# Recorded previews live in Vercel Blob (npm run previews:upload)
+# Recorded previews live in Vercel Blob (bun run previews:upload)
 public/previews/
 /.swc
 .lighthouseci/

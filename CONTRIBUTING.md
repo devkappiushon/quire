@@ -16,14 +16,21 @@ You need Bun 1.4 (the version is in `packageManager` in `package.json`) and Node
 the packages and runs the scripts; Next.js runs on Node. No account, key or database is needed.
 
 ```bash
-git clone https://github.com/rickmff/quire.git
+git clone --filter=blob:none https://github.com/rickmff/quire.git
 cd quire
 bun install
 bun run dev
 ```
 
+`--filter=blob:none` downloads about 8 MB instead of 50 MB: the history holds old preview images that the
+working tree no longer uses, and Git fetches a file from the history only when you ask for it.
+
 Open [localhost:3000](http://localhost:3000). Every variable in [.env.example](.env.example) is optional; the README
 says what each one turns on.
+
+The live demos are in the repository, so every card runs. The recorded stills are not: without
+`QUIRE_PREVIEWS_URL` each request under `/previews/` answers 404 and the card shows its live demo instead. To see
+the stills too, put `QUIRE_PREVIEWS_URL=https://quire.fyi` in `.env.local`.
 
 ## How the code is written
 
@@ -47,13 +54,48 @@ Run these before you push. CI runs the same commands on every pull request.
 bun run check
 bun run build
 bun run check:bundle
+bunx playwright install chromium
 bun run test:e2e
 ```
+
+`bunx playwright install chromium` downloads the browser the end-to-end tests drive. Run it once, and again after
+`@playwright/test` changes version.
 
 `bun run check` runs the comment check, Prettier, ESLint, the type check, the Effect diagnostics and the unit tests.
 `bun run check:bundle` fails when the browser bundle holds Effect code, which stays on the server, or when
 `/api/mcp` loads Effect on its first request. `bun run format` fixes formatting. After you change an MCP tool's
 name, text or schema, run `bun run mcp:tools` to write `lib/mcpToolList.json`; a unit test fails until you do.
+After you change the libraries or a file in `scripts/catalog/licenses/`, run `bun run notices` to write
+`THIRD_PARTY_NOTICES.md`; a unit test holds that file to its sources too.
+
+## Add a library
+
+A library joins the catalog through the import, which reads its registry, builds its live demos and records its
+previews.
+
+1. Open a [library proposal](https://github.com/rickmff/quire/issues/new?template=library.yml), so we agree it
+   belongs before you run anything.
+2. Check that it fits. It needs a public GitHub repository and a license that is MIT, Apache-2.0, BSD, ISC, 0BSD
+   or the Unlicense, with no Commons Clause, non-commercial or no-redistribution terms. The import reads the
+   `LICENSE` file and stops on any other.
+3. Install what the stage needs, once: `cd stage && npm ci && npx playwright install chromium`.
+4. Run the import:
+
+   ```bash
+   bun run import https://library.site --repo owner/name
+   ```
+
+   `bun run import --help` lists the flags; `--from` and `--until` run part of the six steps.
+   [Importing a library](docs/architecture.md#importing-a-library) explains each step and what to do when a
+   library is not a plain shadcn registry.
+
+5. Read `stage/out/<id>/summary.md`. It lists every component without a preview or with a render error.
+6. Open the pull request with what the import wrote: `scripts/catalog/imported.json`,
+   `scripts/catalog/licenses/<id>.txt`, `THIRD_PARTY_NOTICES.md`, `stage/libs.json`, the files in `lib/catalog/`
+   and `public/stage/<id>/`. Add a line to the changelog.
+
+The recorded previews in `public/previews/` are not in Git. Attach `public/previews/<id>/` to the pull request as
+a zip, and a maintainer uploads them after review.
 
 ## Pull requests
 

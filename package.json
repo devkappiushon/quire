@@ -1,6 +1,6 @@
 {
   "name": "quire",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "packageManager": "bun@1.4.5",
@@ -24,6 +24,7 @@
     "previews:upload": "bun stage/upload-previews.mjs",
     "import": "bun scripts/import-library.ts",
     "mcp:tools": "bun --conditions react-server scripts/mcp-tool-list.ts",
+    "notices": "bun scripts/build-notices.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

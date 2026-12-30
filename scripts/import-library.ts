@@ -16,6 +16,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import type { Catalog } from "../lib/catalog/schema.ts";
 import { buildCatalog, readJson } from "./catalog/build.ts";
 import { Git } from "./catalog/git.ts";
+import { LICENSES, NOTICES, writeNotices } from "./catalog/notices.ts";
 import { ROOT } from "./catalog/shared.ts";
 import { IMPORTED, readImported, type Imported } from "./catalog/sources.ts";
 import {
@@ -194,7 +195,10 @@ const discover = Effect.fnUntraced(function* (o: Options) {
         examples: style === "suffix",
       };
   yield* writeJson(LIBS, libs);
-  yield* log("discover", `wrote ${id} to ${IMPORTED} and ${LIBS}`);
+  yield* fs.makeDirectory(path.join(ROOT, LICENSES), { recursive: true });
+  yield* fs.writeFileString(path.join(ROOT, LICENSES, `${id}.txt`), `${texts.get(license.file)?.trim()}\n`);
+  yield* Effect.sync(() => writeNotices(ROOT));
+  yield* log("discover", `wrote ${id} to ${IMPORTED} and ${LIBS}, and its licence to ${NOTICES}`);
   const out = path.join(ROOT, "stage", "out");
   yield* fs.makeDirectory(out, { recursive: true });
   yield* fs.writeFileString(
