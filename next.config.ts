@@ -51,6 +51,7 @@ const everywhere = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactCompiler: true,
+  experimental: { agentUpgrade: false },
   env: { NEXT_PUBLIC_CATALOG_VERSION: catalogVersion },
   async redirects() {
     const families = [...new Set([...TYPES, OTHER].map((t) => t.family.toLowerCase()))];

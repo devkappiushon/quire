@@ -644,7 +644,7 @@ lists every flag.
 
 | Step | What it does | Stops when |
 | --- | --- | --- |
-| `discover` | Finds the library in the shadcn directory, its GitHub repo (from the site, or `--repo`), its license and its `registry.json`. Writes the source to `scripts/catalog/imported.json` and the stage settings to `stage/libs.json`. | The license is not MIT, Apache-2.0, BSD, ISC, 0BSD or Unlicense, or it adds the Commons Clause, non-commercial or no-redistribution terms. No registry lists components. |
+| `discover` | Finds the library in the shadcn directory, its GitHub repo (from the site, or `--repo`), its license and its `registry.json`. Writes the source to `scripts/catalog/imported.json`, the stage settings to `stage/libs.json`, the license text to `scripts/catalog/licenses/<id>.txt` and the library's notice to `THIRD_PARTY_NOTICES.md`. | The license is not MIT, Apache-2.0, BSD, ISC, 0BSD or Unlicense, or it adds the Commons Clause, non-commercial or no-redistribution terms. No registry lists components. |
 | `catalog` | Builds the catalog for that library, as `build-catalog.ts <id>` does. | |
 | `stage` | `stage/setup.sh` and `stage/build.sh`. | The Vite build fails. |
 | `record` | Serves the stage and runs `capture.mjs`, which records the still and the live frame. | |
@@ -798,6 +798,9 @@ flowchart LR
 - `@vercel/analytics` and `@vercel/speed-insights` load from `/_vercel/`, on the same origin, so the CSP needs no
   extra host. They do nothing outside Vercel.
 - CI uses Node 24, the Vercel default.
+- `experimental.agentUpgrade` is `false` in `next.config.ts`. With it on, `next dev` appends an upgrade block to
+  `AGENTS.md` on every fresh clone, so the first run left a changed file behind. Dependabot and `bun audit` in CI
+  already report a Next.js release that fixes an advisory.
 - Bun (`packageManager` in `package.json`) installs the packages, from `bun.lock`, and runs the scripts. `@swc/core`'s
   `postinstall` stays blocked: it only fetches a WebAssembly fallback when the native binary is missing. The import
   sandbox installs Bun from npm, because its image ships only Node.
@@ -835,5 +838,11 @@ flowchart LR
 
 ## Third-party code and design
 
+- `THIRD_PARTY_NOTICES.md` is written by `bun run notices` (`scripts/catalog/notices.ts`). The repository carries
+  the built demos of every library in `public/stage/`, and the MIT license asks for its notice with every copy,
+  so each library has its license text in `scripts/catalog/licenses/<id>.txt`, read from the repository at the
+  commit the catalog was built from. `scripts/catalog/notices.test.ts` fails when a library in the catalog has no
+  license text, or when the file differs from what its sources render. Animate UI is the one curated library
+  whose license the import would refuse (MIT with the Commons Clause); the file says how Quire uses it.
 - `components/ui/tooltip.tsx` starts from [shadcn/ui](https://ui.shadcn.com) (MIT), restyled with Quire's tokens.
 - The button styles in `app/globals.css` (`.btn`, primary, secondary, ghost) are modeled on Clerk's buttons.

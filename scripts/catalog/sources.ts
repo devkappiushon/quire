@@ -10,6 +10,7 @@ export type Source = {
   blurb: string;
   repo: string;
   path: string;
+  license: string;
   registry?: string;
   fullTitles?: boolean;
   docs: (name: string, category?: string, type?: string) => string;
@@ -48,6 +49,7 @@ const fromImport = (i: Imported): Source => ({
   blurb: i.blurb,
   repo: i.repo,
   path: i.path,
+  license: i.license,
   registry: i.registry,
   fullTitles: i.fullTitles,
   docs: (n, _category, type) => fill(i.docs, n, type),
@@ -57,7 +59,7 @@ const fromImport = (i: Imported): Source => ({
     i.install ? fill(i.install, n) : shadcnAdd(i.scope ? `@${i.scope}/${n}` : i.item ? fill(i.item, n) : n),
 });
 
-const CURATED: Source[] = [
+export const CURATED: Source[] = [
   {
     id: "magicui",
     name: "Magic UI",
@@ -65,6 +67,7 @@ const CURATED: Source[] = [
     blurb: "Animated components and effects for landing pages.",
     repo: "magicuidesign/magicui",
     path: "apps/www/public/r/registry.json",
+    license: "MIT",
     docs: (n) => `https://magicui.design/docs/components/${n}`,
     item: (n) => `https://magicui.design/r/${n}.json`,
     install: (n) => shadcnAdd(`@magicui/${n}`),
@@ -76,6 +79,7 @@ const CURATED: Source[] = [
     blurb: "Animated primitives and components built on Motion.",
     repo: "imskyleen/animate-ui",
     path: "apps/v1/apps/www/public/r/registry.json",
+    license: "MIT + Commons Clause",
     docs: (n) =>
       `https://animate-ui.com/docs/${n.replace(/^(components|primitives)-/, "$1/").replace(/^(components|primitives)\/(animate|radix|base|headless|buttons|backgrounds|community|effects|texts)-/, "$1/$2/")}`,
     item: (n) => `https://animate-ui.com/r/${n}.json`,

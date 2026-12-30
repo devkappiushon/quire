@@ -24,6 +24,7 @@
     "previews:upload": "bun stage/upload-previews.mjs",
     "import": "bun scripts/import-library.ts",
     "mcp:tools": "bun --conditions react-server scripts/mcp-tool-list.ts",
+    "notices": "bun scripts/build-notices.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
