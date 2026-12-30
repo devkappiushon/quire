@@ -119,6 +119,8 @@ cut.
   listed two of the eight. `bun run notices` writes the file from the library list and the license texts in
   `scripts/catalog/licenses/`, the import adds a new library to it, and a unit test fails when a library in the
   catalog has no license text.
+- Live cards no longer stay grey after the browser drops the process that runs them. The gallery notices within a
+  few seconds and loads the demos again.
 - New catalog libraries (SakaniUI, Bklit UI, BoardUI) now show up for visitors who opened the gallery before they
   were added. Their browser had kept only the old list of followed libraries.
 - Scrolling the gallery no longer stutters. Live previews do not start while the page scrolls, start one per
